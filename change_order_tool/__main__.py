@@ -10,25 +10,34 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--log", required=True, type=Path, help="Change-order log CSV")
     parser.add_argument("--tickets", required=True, type=Path, help="Time tickets CSV")
+    parser.add_argument("--emails", type=Path, help="Selected emails CSV")
     parser.add_argument("--output", required=True, type=Path, help="Normalized JSON output")
     args = parser.parse_args()
 
     try:
         inputs = (args.log, args.tickets)
+        if args.emails is not None:
+            inputs += (args.emails,)
         if any(
             args.output.resolve() == path.resolve()
             or (args.output.exists() and path.exists() and args.output.samefile(path))
             for path in inputs
         ):
-            raise ImportIssue("--output must be a different file from both input CSVs")
+            raise ImportIssue("--output must be a different file from every input CSV")
 
-        records = import_records(args.log, args.tickets)
+        records = import_records(args.log, args.tickets, args.emails)
         write_import(records, args.output)
     except (ImportIssue, OSError) as error:
         parser.exit(1, f"Import failed: {error}\n")
 
-    print(f"Imported {len(records['change_orders'])} change orders and "
-          f"{len(records['time_tickets'])} time tickets into {args.output}.")
+    order_count = f"{len(records['change_orders'])} change orders"
+    ticket_count = f"{len(records['time_tickets'])} time tickets"
+    counts = f"{order_count} and {ticket_count}"
+    if "emails" in records:
+        email_count = len(records["emails"])
+        email_label = "email" if email_count == 1 else "emails"
+        counts = f"{order_count}, {ticket_count}, and {email_count} {email_label}"
+    print(f"Imported {counts} into {args.output}.")
     return 0
 
 

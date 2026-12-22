@@ -6,10 +6,12 @@ import re
 from datetime import date
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Optional
 
 
 LOG_FIELDS = ("job_id", "change_order_id", "title", "status", "requested_amount")
 TICKET_FIELDS = ("job_id", "ticket_id", "work_date", "description", "hours", "change_order_id")
+EMAIL_FIELDS = ("job_id", "email_id", "sent_date", "sender", "subject", "body")
 STATUSES = {"draft", "submitted", "approved", "rejected", "void"}
 DECIMAL_PATTERN = re.compile(r"(0|[1-9][0-9]*)(?:\.([0-9]{1,2}))?")
 
@@ -32,17 +34,26 @@ def _change_order(row):
     return {**row, "status": status, "requested_amount": _decimal(row["requested_amount"], "requested_amount")}
 
 
-def _time_ticket(row):
+def _validate_date(row, field):
     try:
-        work_date = date.fromisoformat(row["work_date"])
+        parsed = date.fromisoformat(row[field])
     except ValueError as error:
-        raise ValueError("work_date must be a valid date in YYYY-MM-DD format") from error
-    if work_date.isoformat() != row["work_date"]:
-        raise ValueError("work_date must be in YYYY-MM-DD format")
+        raise ValueError(f"{field} must be a valid date in YYYY-MM-DD format") from error
+    if parsed.isoformat() != row[field]:
+        raise ValueError(f"{field} must be in YYYY-MM-DD format")
+
+
+def _time_ticket(row):
+    _validate_date(row, "work_date")
     hours = _decimal(row["hours"], "hours")
     if hours == "0.00":
         raise ValueError("hours must be greater than zero")
     return {**row, "hours": hours, "change_order_id": row["change_order_id"] or None}
+
+
+def _email(row):
+    _validate_date(row, "sent_date")
+    return row
 
 
 def _read_csv(path, fields, id_field, normalize, optional_fields=()):
@@ -86,15 +97,18 @@ def _read_csv(path, fields, id_field, normalize, optional_fields=()):
     return records
 
 
-def import_records(log_path: Path, tickets_path: Path) -> dict:
-    """Read both CSVs without inferring matches or changing the inputs."""
-    return {
+def import_records(log_path: Path, tickets_path: Path, emails_path: Optional[Path] = None) -> dict:
+    """Read project records without inferring matches or changing the inputs."""
+    records = {
         "schema_version": 1,
         "change_orders": _read_csv(log_path, LOG_FIELDS, "change_order_id", _change_order),
         "time_tickets": _read_csv(
             tickets_path, TICKET_FIELDS, "ticket_id", _time_ticket, optional_fields=("change_order_id",)
         ),
     }
+    if emails_path is not None:
+        records["emails"] = _read_csv(emails_path, EMAIL_FIELDS, "email_id", _email)
+    return records
 
 
 def write_import(records: dict, output: Path) -> None:

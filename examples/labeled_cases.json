@@ -1,0 +1,18 @@
+[
+  {
+    "job_id": "E-2407",
+    "ticket_id": "TT-020",
+    "matching_email_ids": ["EM-001"],
+    "matching_change_order_id": null,
+    "expected_flag": true,
+    "rationale": "The superintendent asked for the floor outlet move after a layout revision. The next day's ticket records that work, and the log has no corresponding change request."
+  },
+  {
+    "job_id": "E-2407",
+    "ticket_id": "TT-021",
+    "matching_email_ids": [],
+    "matching_change_order_id": null,
+    "expected_flag": false,
+    "rationale": "The ticket records south corridor fixture installation under the base scope."
+  }
+]
