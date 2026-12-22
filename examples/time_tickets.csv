@@ -1,0 +1,6 @@
+job_id,ticket_id,work_date,description,hours,change_order_id
+E-2407,TT-018,2026-11-02,Relocated reception desk outlets,4.5,CO-001
+E-2407,TT-019,2026-11-03,Pulled conduit above north corridor,6,CO-002
+E-2407,TT-020,2026-11-04,Moved break room floor box after revised layout,3.25,
+E-2407,TT-021,2026-11-05,Installed south corridor fixtures per base scope,8,
+E-2407,TT-022,2026-11-06,Mounted a temporary feed at owner request,2,CO-009

@@ -1,0 +1,4 @@
+job_id,change_order_id,title,status,requested_amount
+E-2407,CO-001,Relocate reception desk outlets,approved,860.50
+E-2407,CO-002,Add conduit above north corridor,submitted,1250
+E-2407,CO-003,Replace panel circuit directory,rejected,180
