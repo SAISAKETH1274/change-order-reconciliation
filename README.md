@@ -47,7 +47,7 @@ Crew notes can supply evidence on their own when they include phrases such as �
       --reconcile --output out/reconciliation.json
     python3 -m change_order_tool.review out/reconciliation.json
 
-Open [the review queue](http://127.0.0.1:8000) while the server is running. Each flagged ticket shows the reason for review and where to find the source records. Choose **Confirm possible extra work** to mark the ticket for follow-up, or **Dismiss flag** to close it. Either decision can be changed from the same card.
+Open [the review queue](http://127.0.0.1:8000) while the server is running. Each flagged ticket shows the reason for review and where to find the source records. Tickets with `needs_review` set appear after the flagged ones, under “No evidence either way.” Choose **Confirm possible extra work** to mark the ticket for follow-up, or **Dismiss flag** to close it. The second button reads **Dismiss ticket** when there is no flag. Either decision can be changed from the same card.
 
 When a flagged ticket matches a rejected or void request, the card shows the request ID, status, and source row. Generate a fresh report with `--reconcile` to apply these rules to an earlier import.
 

@@ -20,6 +20,7 @@ REASONS = {
     "crew_reported_extra_work": "The crew reported possible extra work.",
     "email_requests_matching_work": "An email requests work that likely matches this ticket.",
 }
+NO_EVIDENCE = "The rules found no matching change request and no other evidence. Check whether this was extra work."
 MATCH_BASES = {
     "ticket_id": "The email references this ticket ID.",
     "job_date_location_and_work": "Job, timing, location, and work description line up.",
@@ -32,6 +33,7 @@ STYLE = """
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.05em; }
     h2 { font-size: 1.35rem; line-height: 1.3; }
+    .group { margin-top: 40px; }
     h3 { font-size: .95rem; margin-bottom: 6px; }
     .summary, .meta { color: #4c625c; }
     .card { background: white; border: 1px solid #d5ded7; border-radius: 12px; margin-top: 20px; padding: 24px; }
@@ -57,7 +59,10 @@ def _source(record):
 
 
 def _card(index, flag, ticket, emails, status, token):
-    reasons = "".join(f"<li>{escape(REASONS[reason])}</li>" for reason in flag["reasons"])
+    # A report from a newer matcher can hold reasons this screen has no wording for.
+    reasons = [REASONS.get(reason, reason.replace("_", " ").capitalize()) for reason in flag["reasons"]]
+    reasons = "".join(f"<li>{escape(reason)}</li>" for reason in reasons or [NO_EVIDENCE])
+    dismiss = "Dismiss flag" if flag["flag"] else "Dismiss ticket"
     reference = ticket["change_order_id"]
     ticket_reference = f"<p>Referenced change request {escape(reference)}</p>" if reference else ""
     state = STATUSES.get(status, "Needs review")
@@ -113,7 +118,7 @@ def _card(index, flag, ticket, emails, status, token):
             <input type="hidden" name="ticket" value="{index}">
             <input type="hidden" name="token" value="{token}">
             <button name="status" value="confirmed">Confirm possible extra work</button>
-            <button name="status" value="dismissed">Dismiss flag</button>
+            <button name="status" value="dismissed">{dismiss}</button>
           </form>
         </article>
     """
@@ -121,7 +126,13 @@ def _card(index, flag, ticket, emails, status, token):
 
 def review_server(report, database, port):
     """Bind the review queue to localhost and store decisions per report."""
-    flags = [decision for decision in report["reconciliation"] if decision["flag"]]
+    flagged = [decision for decision in report["reconciliation"] if decision["flag"]]
+    unresolved = [
+        decision for decision in report["reconciliation"]
+        if not decision["flag"] and decision.get("needs_review")
+    ]
+    # Saved decisions use the position in this list, so flagged tickets keep the leading positions.
+    queue = flagged + unresolved
     tickets = {(row["job_id"], row["ticket_id"]): row for row in report["time_tickets"]}
     emails = {(row["job_id"], row["email_id"]): row for row in report.get("emails", [])}
     report_key = sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
@@ -154,11 +165,13 @@ def review_server(report, database, port):
                 statuses = dict(db.execute(
                     "SELECT ticket, status FROM decisions WHERE report = ?", (report_key,)
                 ))
-            cards = "".join(
+            cards = [
                 _card(index, flag, tickets[flag["job_id"], flag["ticket_id"]], emails, statuses.get(index), token)
-                for index, flag in enumerate(flags)
-            )
-            pending = len(flags) - len(statuses)
+                for index, flag in enumerate(queue)
+            ]
+            if unresolved:
+                cards.insert(len(flagged), '<h2 class="group">No evidence either way</h2>')
+            pending = len(queue) - len(statuses)
             page = f"""<!doctype html>
             <html lang="en"><head><meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -166,7 +179,7 @@ def review_server(report, database, port):
             <body><main>
               <h1>Change-order review</h1>
               <p class="summary">{pending} to review · {len(statuses)} decided</p>
-              {cards or '<p class="card">No flagged tickets in this report.</p>'}
+              {"".join(cards) or '<p class="card">No tickets to review in this report.</p>'}
             </main></body></html>""".encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -189,7 +202,7 @@ def review_server(report, database, port):
                 form = parse_qs(self.rfile.read(size).decode())
                 index = int(form["ticket"][0])
                 status = form["status"][0]
-                if not 0 <= index < len(flags) or status not in STATUSES:
+                if not 0 <= index < len(queue) or status not in STATUSES:
                     raise ValueError
             except (KeyError, ValueError):
                 self.send_error(400, "Invalid decision")
