@@ -27,6 +27,14 @@ The importer accepts UTF-8 CSVs, including a UTF-8 BOM, with a header. Columns c
 
 Invalid input reports the file and line. The output directory must exist. Each successful run replaces the output with a complete snapshot.
 
+## Reconcile the synthetic example
+
+Run the matcher by adding `--reconcile` to the example command. The output includes one decision per ticket, with reasons and source locations for any supporting email or change request. The sample flags TT-020 for the requested outlet move and TT-022 because the crew mentions the owner's request and the referenced CO-009 is missing from the log.
+
+The rules use explicit IDs within the same job when available. For contextual email matches, the first version recognizes moves involving a small set of electrical items and locations. It requires a request phrase and a ticket dated within three days of the email, including the same day. It treats “floor box” and “floor outlet” as the same item. If several tickets fit the same email, the report includes all candidate ticket IDs so a reviewer can check the link. Change-order titles can match by location and work because the current log has no date column.
+
+Crew notes can supply evidence on their own when they include phrases such as “extra work” or “at owner request.” These phrase rules can miss paraphrases and misread context. A flag identifies a ticket for review. The input files contain no billing records.
+
 ## Tests
 
     python3 -m unittest discover -s tests -v

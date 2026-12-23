@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from .importer import ImportIssue, import_records, write_import
+from .matcher import reconcile
 
 
 def main():
@@ -11,6 +12,7 @@ def main():
     parser.add_argument("--log", required=True, type=Path, help="Change-order log CSV")
     parser.add_argument("--tickets", required=True, type=Path, help="Time tickets CSV")
     parser.add_argument("--emails", type=Path, help="Selected emails CSV")
+    parser.add_argument("--reconcile", action="store_true", help="Include reconciliation decisions in the output")
     parser.add_argument("--output", required=True, type=Path, help="Normalized JSON output")
     args = parser.parse_args()
 
@@ -26,6 +28,8 @@ def main():
             raise ImportIssue("--output must be a different file from every input CSV")
 
         records = import_records(args.log, args.tickets, args.emails)
+        if args.reconcile:
+            records["reconciliation"] = reconcile(records)
         write_import(records, args.output)
     except (ImportIssue, OSError) as error:
         parser.exit(1, f"Import failed: {error}\n")
@@ -38,6 +42,9 @@ def main():
         email_label = "email" if email_count == 1 else "emails"
         counts = f"{order_count}, {ticket_count}, and {email_count} {email_label}"
     print(f"Imported {counts} into {args.output}.")
+    if args.reconcile:
+        flagged = sum(decision["flag"] for decision in records["reconciliation"])
+        print(f"Flagged {flagged} of {len(records['time_tickets'])} tickets for review.")
     return 0
 
 
