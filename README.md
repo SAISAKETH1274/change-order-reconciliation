@@ -35,6 +35,18 @@ The rules use explicit IDs within the same job when available. For contextual em
 
 Crew notes can supply evidence on their own when they include phrases such as “extra work” or “at owner request.” These phrase rules can miss paraphrases and misread context. A flag identifies a ticket for review. The input files contain no billing records.
 
+## Review flagged tickets locally
+
+    mkdir -p out
+    python3 -m change_order_tool --log examples/change_orders.csv \
+      --tickets examples/time_tickets.csv --emails examples/emails.csv \
+      --reconcile --output out/reconciliation.json
+    python3 -m change_order_tool.review out/reconciliation.json
+
+Open [the review queue](http://127.0.0.1:8000) while the server is running. Each flagged ticket shows the reason for review and where to find the source records. Choose **Confirm possible extra work** to mark the ticket for follow-up, or **Dismiss flag** to close it. Either decision can be changed from the same card.
+
+Decisions are saved in a local SQLite file next to the report and survive a server restart. A changed report starts a fresh queue so prior decisions apply only to the evidence reviewed. Use `--port` to choose another port. The server binds to localhost for single-user review.
+
 ## Tests
 
     python3 -m unittest discover -s tests -v
