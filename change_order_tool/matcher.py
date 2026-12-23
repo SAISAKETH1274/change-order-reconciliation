@@ -14,6 +14,30 @@ EXTRA = re.compile(r"\b(?:extra work|out[- ]of[- ]scope|at (?:the )?owner(?:'s)?
 
 BASE_SCOPE = re.compile(r"(?<!not )\bper (?:the )?base scope\b")
 
+PARTY = r"(?:owner|gc|general contractor|superintendent|super|customer|client|tenant|architect)"
+# Questions, scheduling, and cleanup requests do not ask for a change to the work.
+ROUTINE_ASK = (
+    r"(?:when|if|whether|about|how|why|what|where"
+    r"|(?:(?:us|crew) )?(?:for|to) (?:(?:a|an|the|some) )?(?:clean|schedule|status|update|finish|hurry))"
+)
+EXTERNAL_REQUEST = re.compile(
+    rf"\b{PARTY}(?:'s)?(?: (?:super|superintendent|rep))? (?:asked|requested|directed|instructed)\b(?! {ROUTINE_ASK})"
+    rf"|(?<!not )\b(?:requested|directed) by (?:the )?{PARTY}\b"
+    rf"|\b(?:at|per) (?:the )?{PARTY}(?:'s)? (?:request|direction|instruction)s?\b"
+)
+WORK_CHANGE = re.compile(
+    r"\b(?:added|moved|relocated|rerouted|upsized"
+    r"|(?:ran|installed|mounted|pulled|wired) (?:(?:a|an|the|one|two) )?(?:new|additional|extra|dedicated|temporary))\b"
+)
+
+
+def _crew_reports_extra_work(description):
+    text = " ".join(description.lower().replace("\u2019", "'").split())
+    if EXTRA.search(text):
+        return True
+    # A request alone may be about timing, and a change alone may be planned, so require both.
+    return bool(EXTERNAL_REQUEST.search(text) and WORK_CHANGE.search(text) and not BASE_SCOPE.search(text))
+
 
 def _work_details(text):
     text = text.lower()
@@ -84,7 +108,7 @@ def reconcile(records):
         statuses = {order["status"] for order in matches}
         if statuses.issubset(INACTIVE_STATUSES):
             reasons.extend(f"change_request_{status}" for status in INACTIVE_STATUSES if status in statuses)
-            if EXTRA.search(ticket["description"].lower()):
+            if _crew_reports_extra_work(ticket["description"]):
                 reasons.append("crew_reported_extra_work")
             if emails:
                 reasons.append("email_requests_matching_work")

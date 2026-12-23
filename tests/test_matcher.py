@@ -100,6 +100,23 @@ class MatcherTests(unittest.TestCase):
                 self.assertEqual(decision["needs_review"], expected)
                 self.assertEqual(decision["flag"], "extra work" in description)
 
+    def test_crew_note_needs_external_request_and_work_change(self):
+        ticket = self.records["time_tickets"][3]
+        for description, expected in (
+            ("Ran new circuit for owner's copier. GC super asked for it on site", True),
+            ("Added a dedicated circuit at the superintendent\u2019s direction", True),
+            ("GC asked when rough-in would be done", False),
+            ("GC asked for cleanup", False),
+            ("Added two outlets in office", False),
+            ("Added two outlets in office. GC asked when rough-in would be done", False),
+            ("Installed new fixtures per base scope, GC asked for them early", False),
+        ):
+            with self.subTest(description=description):
+                ticket["description"] = description
+                decision = reconcile(self.records)[3]
+                self.assertEqual(decision["flag"], expected)
+                self.assertEqual(decision["reasons"], ["crew_reported_extra_work"] if expected else [])
+
     def test_context_match_exposes_ambiguity_and_excludes_other_jobs(self):
         floor_move = self.records["time_tickets"][2]
         self.records["time_tickets"].extend([

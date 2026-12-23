@@ -1,0 +1,18 @@
+TT-101 ok
+TT-102 ok
+TT-103 ok
+TT-104 ok
+TT-105 ok
+TT-106 ok
+TT-107 ok
+TT-108 ok
+
+Tickets fully matching labels: 8 of 8
+Extra work not flagged: 0 of 4 []
+Routine work flagged: 0 of 4 []
+No evidence either way: 2 ['TT-104', 'TT-105']
+
+Card notes, scored separately:
+TT-101 not shown
+TT-102 not shown
+TT-106 not shown
