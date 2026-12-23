@@ -6,8 +6,39 @@
       "TT-102"
     ],
     "question": "One email asks for one outlet move, and both tickets describe that move. What should happen to each ticket, and what should the card say?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-101": {
+        "flag": true,
+        "needs_review": false,
+        "reasons": [
+          "email_requests_matching_work"
+        ],
+        "matching_email_ids": [
+          "EM-101"
+        ],
+        "matching_change_order_ids": []
+      },
+      "TT-102": {
+        "flag": true,
+        "needs_review": false,
+        "reasons": [
+          "email_requests_matching_work"
+        ],
+        "matching_email_ids": [
+          "EM-101"
+        ],
+        "matching_change_order_ids": []
+      }
+    },
+    "rationale": "The email supports reviewing both tickets as possible extra work. It does not say how to count their hours.",
+    "expected_warning": {
+      "scored_separately": true,
+      "ticket_ids": [
+        "TT-101",
+        "TT-102"
+      ],
+      "text": "EM-101 may apply to both TT-101 and TT-102. Check whether these tickets cover separate work for the same outlet move or overlap before adding their hours."
+    }
   },
   {
     "case": "crew-only-extra-work",
@@ -15,8 +46,18 @@
       "TT-103"
     ],
     "question": "Only the crew note says this was requested. Is that enough to flag it?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-103": {
+        "flag": true,
+        "needs_review": false,
+        "reasons": [
+          "crew_reported_extra_work"
+        ],
+        "matching_email_ids": [],
+        "matching_change_order_ids": []
+      }
+    },
+    "rationale": "The crew note describes a specific addition requested on site. That is enough for a manager to check whether it was outside the original scope."
   },
   {
     "case": "vague-routine-work",
