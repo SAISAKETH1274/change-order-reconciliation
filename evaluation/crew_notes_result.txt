@@ -1,0 +1,12 @@
+ok    expected True, got True: Relocated panel feed, requested by the architect
+WRONG expected True, got False: Owner requested additional lighting, installed two cans in hallway
+WRONG expected True, got False: Client wanted another receptacle by the sink, put it in
+WRONG expected True, got False: Swapped dimmers for smart switches per GC
+WRONG expected True, got False: Installed additional exit sign, GC foreman told us to
+ok    expected True, got True: Tenant asked us to add a data drop, added it same day
+ok    expected False, got False: GC asked us to finish second floor first
+ok    expected False, got False: Superintendent asked for updated schedule
+WRONG expected False, got True: Installed new panel per drawings. GC asked for access to the room
+WRONG expected False, got True: Moved material to second floor, GC asked for the space
+ok    expected False, got False: Owner asked about lead times
+ok    expected False, got False: Pulled new wire per plan
