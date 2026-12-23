@@ -5,6 +5,7 @@ from datetime import date
 
 
 EMAIL_WINDOW_DAYS = 3
+INACTIVE_STATUSES = ("rejected", "void")
 LOCATION = re.compile(r"\b(?:break room|reception desk|(?:north|south) corridor)\b")
 ITEM = re.compile(r"\b(?:floor (?:box|outlet)s?|outlets?|conduit|fixtures?)\b")
 MOVE = re.compile(r"\b(?:move|moved|relocate|relocated)\b")
@@ -77,7 +78,10 @@ def reconcile(records):
         reasons = []
         if reference is not None and not matches:
             reasons.append("referenced_change_request_missing")
-        if not matches:
+        # A rejected or void request does not cover the work, but any other match does.
+        statuses = {order["status"] for order in matches}
+        if statuses.issubset(INACTIVE_STATUSES):
+            reasons.extend(f"change_request_{status}" for status in INACTIVE_STATUSES if status in statuses)
             if EXTRA.search(ticket["description"].lower()):
                 reasons.append("crew_reported_extra_work")
             if emails:
@@ -90,7 +94,11 @@ def reconcile(records):
             "reasons": reasons,
             "email_matches": emails,
             "change_request_matches": [
-                {"change_order_id": order["change_order_id"], "source": order["source"]}
+                {
+                    "change_order_id": order["change_order_id"],
+                    "status": order["status"],
+                    "source": order["source"],
+                }
                 for order in matches
             ],
         })
