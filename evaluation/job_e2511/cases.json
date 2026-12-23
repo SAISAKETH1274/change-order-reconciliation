@@ -126,8 +126,16 @@
       "TT-107"
     ],
     "question": "Base-scope work with a scheduling email about it. Should it stay clear?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-107": {
+        "flag": false,
+        "needs_review": false,
+        "reasons": [],
+        "matching_email_ids": [],
+        "matching_change_order_ids": []
+      }
+    },
+    "rationale": "The crew says the work is base scope and nothing in the records contradicts it. EM-102 only sets a deadline, so listing it as evidence would be a false match."
   },
   {
     "case": "approved-request-control",
@@ -135,7 +143,17 @@
       "TT-108"
     ],
     "question": "The cited request is approved and matches the work. Should it stay clear?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-108": {
+        "flag": false,
+        "needs_review": false,
+        "reasons": [],
+        "matching_email_ids": [],
+        "matching_change_order_ids": [
+          "CO-102"
+        ]
+      }
+    },
+    "rationale": "The cited request is approved and describes the same work. Clear does not mean the hours or amount were checked."
   }
 ]
