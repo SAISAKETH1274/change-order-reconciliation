@@ -1,0 +1,233 @@
+"""Serve a local review queue for a reconciliation report."""
+
+import argparse
+from contextlib import closing
+from hashlib import sha256
+from html import escape
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+from secrets import token_urlsafe
+import sqlite3
+from urllib.parse import parse_qs
+
+
+STATUSES = {"confirmed": "Confirmed for follow-up", "dismissed": "Dismissed"}
+REASONS = {
+    "referenced_change_request_missing": "The change request referenced on the ticket is missing from the log.",
+    "change_request_rejected": "A matching change request was rejected.",
+    "change_request_void": "A matching change request is marked void.",
+    "crew_reported_extra_work": "The crew reported possible extra work.",
+    "email_requests_matching_work": "An email requests work that likely matches this ticket.",
+}
+MATCH_BASES = {
+    "ticket_id": "The email references this ticket ID.",
+    "job_date_location_and_work": "Job, timing, location, and work description line up.",
+}
+
+STYLE = """
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: #192b28; background: #f4f6f2; }
+    main { max-width: 1000px; margin: auto; padding: 48px 20px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.05em; }
+    h2 { font-size: 1.35rem; line-height: 1.3; }
+    h3 { font-size: .95rem; margin-bottom: 6px; }
+    .summary, .meta { color: #4c625c; }
+    .card { background: white; border: 1px solid #d5ded7; border-radius: 12px; margin-top: 20px; padding: 24px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .status { background: #f5eed8; border-radius: 20px; padding: 4px 12px; font-size: .875rem; }
+    .resolved { background: #e6efe9; }
+    ul { padding-left: 20px; margin: 14px 0; }
+    .evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+    section { background: #f4f6f2; border-radius: 8px; padding: 14px; overflow-wrap: anywhere; }
+    section p + p { margin-top: 8px; }
+    .body { white-space: pre-wrap; }
+    .meta { font-size: .875rem; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button { font: inherit; cursor: pointer; border: 1px solid #245547; border-radius: 6px; padding: 8px 14px; }
+    button[value=confirmed] { background: #245547; color: white; }
+    button[value=dismissed] { background: white; color: #245547; }
+"""
+
+
+def _source(record):
+    source = record["source"]
+    return f'{escape(source["file"])} · line {escape(str(source["line"]))}'
+
+
+def _card(index, flag, ticket, emails, status, token):
+    reasons = "".join(f"<li>{escape(REASONS[reason])}</li>" for reason in flag["reasons"])
+    reference = ticket["change_order_id"]
+    ticket_reference = f"<p>Referenced change request {escape(reference)}</p>" if reference else ""
+    state = STATUSES.get(status, "Needs review")
+    state_class = "status resolved" if status else "status"
+    evidence = []
+    matches = flag["change_request_matches"]
+    missing_request = "<p>No matching change request found in the imported log.</p>" if not matches else ""
+    for match in matches:
+        request_status = match.get("status", "Status unavailable").capitalize()
+        evidence.append(f"""
+            <section>
+              <h3>Matched change request · {escape(match["change_order_id"])}</h3>
+              <p>{escape(request_status)}</p>
+              <p class="meta">{_source(match)}</p>
+            </section>
+        """)
+    for match in flag["email_matches"]:
+        email = emails[flag["job_id"], match["email_id"]]
+        candidates = match["candidate_ticket_ids"]
+        ambiguity = ""
+        if len(candidates) > 1:
+            ambiguity = f'<p>Possible tickets {escape(", ".join(candidates))}. Check which one matches.</p>'
+        evidence.append(f"""
+            <section>
+              <h3>Possible email match · {escape(email["email_id"])}</h3>
+              <p class="meta">{escape(email["sent_date"])} · {escape(email["sender"])}</p>
+              <p><strong>{escape(email["subject"])}</strong></p>
+              <p class="body">{escape(email["body"])}</p>
+              <p>{escape(MATCH_BASES[match["basis"]])}</p>
+              {ambiguity}
+              <p class="meta">{_source(email)}</p>
+            </section>
+        """)
+    return f"""
+        <article class="card" id="ticket-{index}">
+          <div class="card-head">
+            <h2>{escape(ticket["description"])}</h2>
+            <span class="{state_class}">{state}</span>
+          </div>
+          <p class="meta">Job {escape(flag["job_id"])} · Ticket {escape(flag["ticket_id"])}</p>
+          <ul>{reasons}</ul>
+          <div class="evidence">
+            <section>
+              <h3>Crew time ticket</h3>
+              <p>{escape(ticket["work_date"])} · {escape(ticket["hours"])} hours</p>
+              {ticket_reference}
+              {missing_request}
+              <p class="meta">{_source(ticket)}</p>
+            </section>
+            {"".join(evidence)}
+          </div>
+          <form method="post" action="/decision">
+            <input type="hidden" name="ticket" value="{index}">
+            <input type="hidden" name="token" value="{token}">
+            <button name="status" value="confirmed">Confirm possible extra work</button>
+            <button name="status" value="dismissed">Dismiss flag</button>
+          </form>
+        </article>
+    """
+
+
+def review_server(report, database, port):
+    """Bind the review queue to localhost and store decisions per report."""
+    flags = [decision for decision in report["reconciliation"] if decision["flag"]]
+    tickets = {(row["job_id"], row["ticket_id"]): row for row in report["time_tickets"]}
+    emails = {(row["job_id"], row["email_id"]): row for row in report.get("emails", [])}
+    report_key = sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
+    token = token_urlsafe()
+
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS decisions (
+                report TEXT NOT NULL, ticket INTEGER NOT NULL, status TEXT NOT NULL,
+                PRIMARY KEY (report, ticket)
+            )
+        """)
+
+    class ReviewHandler(BaseHTTPRequestHandler):
+        def _local_host(self):
+            return self.headers.get("Host") in {
+                f"127.0.0.1:{self.server.server_port}",
+                f"localhost:{self.server.server_port}",
+            }
+
+        def do_GET(self):
+            if not self._local_host():
+                self.send_error(403)
+                return
+            if self.path != "/":
+                self.send_error(404)
+                return
+
+            with closing(sqlite3.connect(database)) as db:
+                statuses = dict(db.execute(
+                    "SELECT ticket, status FROM decisions WHERE report = ?", (report_key,)
+                ))
+            cards = "".join(
+                _card(index, flag, tickets[flag["job_id"], flag["ticket_id"]], emails, statuses.get(index), token)
+                for index, flag in enumerate(flags)
+            )
+            pending = len(flags) - len(statuses)
+            page = f"""<!doctype html>
+            <html lang="en"><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Change-order review</title><style>{STYLE}</style></head>
+            <body><main>
+              <h1>Change-order review</h1>
+              <p class="summary">{pending} to review · {len(statuses)} decided</p>
+              {cards or '<p class="card">No flagged tickets in this report.</p>'}
+            </main></body></html>""".encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            self.wfile.write(page)
+
+        def do_POST(self):
+            if not self._local_host():
+                self.send_error(403)
+                return
+            if self.path != "/decision":
+                self.send_error(404)
+                return
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 4096:
+                    raise ValueError
+                form = parse_qs(self.rfile.read(size).decode())
+                index = int(form["ticket"][0])
+                status = form["status"][0]
+                if not 0 <= index < len(flags) or status not in STATUSES:
+                    raise ValueError
+            except (KeyError, ValueError):
+                self.send_error(400, "Invalid decision")
+                return
+            if form.get("token") != [token]:
+                self.send_error(403)
+                return
+
+            with closing(sqlite3.connect(database)) as db, db:
+                db.execute("""
+                    INSERT INTO decisions (report, ticket, status) VALUES (?, ?, ?)
+                    ON CONFLICT (report, ticket) DO UPDATE SET status = excluded.status
+                """, (report_key, index, status))
+            self.send_response(303)
+            self.send_header("Location", f"/#ticket-{index}")
+            self.end_headers()
+
+    return ThreadingHTTPServer(("127.0.0.1", port), ReviewHandler)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path, help="JSON snapshot generated with --reconcile")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    try:
+        report = json.loads(args.report.read_text(encoding="utf-8"))
+        if not isinstance(report, dict) or not isinstance(report.get("reconciliation"), list):
+            raise ValueError("Generate the report with --reconcile before opening it for review.")
+        database = args.report.with_suffix(".reviews.sqlite3")
+        with review_server(report, database, args.port) as server:
+            print(f"Review at http://127.0.0.1:{server.server_port}", flush=True)
+            server.serve_forever()
+    except KeyboardInterrupt:
+        return
+    except (OSError, ValueError, sqlite3.Error) as error:
+        parser.exit(1, f"Review failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
