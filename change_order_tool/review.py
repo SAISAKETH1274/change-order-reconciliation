@@ -15,6 +15,8 @@ from urllib.parse import parse_qs
 STATUSES = {"confirmed": "Confirmed for follow-up", "dismissed": "Dismissed"}
 REASONS = {
     "referenced_change_request_missing": "The change request referenced on the ticket is missing from the log.",
+    "change_request_rejected": "A matching change request was rejected.",
+    "change_request_void": "A matching change request is marked void.",
     "crew_reported_extra_work": "The crew reported possible extra work.",
     "email_requests_matching_work": "An email requests work that likely matches this ticket.",
 }
@@ -61,6 +63,17 @@ def _card(index, flag, ticket, emails, status, token):
     state = STATUSES.get(status, "Needs review")
     state_class = "status resolved" if status else "status"
     evidence = []
+    matches = flag["change_request_matches"]
+    missing_request = "<p>No matching change request found in the imported log.</p>" if not matches else ""
+    for match in matches:
+        request_status = match.get("status", "Status unavailable").capitalize()
+        evidence.append(f"""
+            <section>
+              <h3>Matched change request · {escape(match["change_order_id"])}</h3>
+              <p>{escape(request_status)}</p>
+              <p class="meta">{_source(match)}</p>
+            </section>
+        """)
     for match in flag["email_matches"]:
         email = emails[flag["job_id"], match["email_id"]]
         candidates = match["candidate_ticket_ids"]
@@ -91,7 +104,7 @@ def _card(index, flag, ticket, emails, status, token):
               <h3>Crew time ticket</h3>
               <p>{escape(ticket["work_date"])} · {escape(ticket["hours"])} hours</p>
               {ticket_reference}
-              <p>No matching change request found in the imported log.</p>
+              {missing_request}
               <p class="meta">{_source(ticket)}</p>
             </section>
             {"".join(evidence)}

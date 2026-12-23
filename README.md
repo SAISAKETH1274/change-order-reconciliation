@@ -47,6 +47,8 @@ Crew notes can supply evidence on their own when they include phrases such as â€
 
 Open [the review queue](http://127.0.0.1:8000) while the server is running. Each flagged ticket shows the reason for review and where to find the source records. Choose **Confirm possible extra work** to mark the ticket for follow-up, or **Dismiss flag** to close it. Either decision can be changed from the same card.
 
+When a flagged ticket matches a rejected or void request, the card shows the request ID, status, and source row. Generate a fresh report with `--reconcile` to apply these rules to an earlier import.
+
 Decisions are saved in a local SQLite file next to the report and survive a server restart. A changed report starts a fresh queue so prior decisions apply only to the evidence reviewed. Use `--port` to choose another port. The server binds to localhost for single-user review.
 
 ## Tests
