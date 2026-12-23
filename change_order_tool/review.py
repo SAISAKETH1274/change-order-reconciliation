@@ -6,10 +6,13 @@ from hashlib import sha256
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import re
 from pathlib import Path
 from secrets import token_urlsafe
 import sqlite3
 from urllib.parse import parse_qs
+
+from .matcher import INACTIVE_STATUSES, _work_details
 
 
 STATUSES = {"confirmed": "Confirmed for follow-up", "dismissed": "Dismissed"}
@@ -58,7 +61,56 @@ def _source(record):
     return f'{escape(source["file"])} · line {escape(str(source["line"]))}'
 
 
-def _card(index, flag, ticket, emails, status, token):
+def _shared_email_note(match, ticket):
+    """Warn that one email may cover several tickets, without assuming that only one is right."""
+    names = match["candidate_ticket_ids"]
+    if len(names) == 2:
+        listed = f"both {names[0]} and {names[1]}"
+    else:
+        listed = f"{', '.join(names[:-1])}, and {names[-1]}"
+    work = "request"
+    if match["basis"] == "job_date_location_and_work":
+        _, equipment, action = _work_details(ticket["description"])
+        work = f"{equipment.split()[-1]} {action}"
+    return (
+        f"{match['email_id']} may apply to {listed}. Check whether these tickets cover separate work "
+        f"for the same {work} or overlap before adding their hours."
+    )
+
+
+def _title_words(order):
+    return set(re.findall(r"\w+", order["title"].lower()))
+
+
+def _possible_replacements(flag, orders):
+    """Pair each rejected or void match with live requests whose title repeats all of its words."""
+    by_id = {order["change_order_id"]: order for order in orders if order["job_id"] == flag["job_id"]}
+    pairs = []
+    for match in flag["change_request_matches"]:
+        cited = by_id.get(match["change_order_id"])
+        # Titles of one or two words are too generic to suggest the same work.
+        if cited is None or cited["status"] not in INACTIVE_STATUSES or len(_title_words(cited)) < 3:
+            continue
+        pairs.extend(
+            (cited, order) for order in by_id.values()
+            if order["status"] not in INACTIVE_STATUSES and _title_words(cited) <= _title_words(order)
+        )
+    return pairs
+
+
+def _replacement_note(ticket, cited, order):
+    link = "cites" if ticket["change_order_id"] else "matches"
+    outcome = "was rejected" if cited["status"] == "rejected" else "is marked void"
+    price = " at a revised price" if order["requested_amount"] != cited["requested_amount"] else ""
+    state = {"submitted": "is still pending", "draft": "is still a draft"}.get(order["status"], "is approved")
+    return (
+        f"{ticket['ticket_id']} {link} {cited['change_order_id']}, which {outcome}. "
+        f"{order['change_order_id']} describes the same work{price} and {state}. "
+        f"Check whether {order['change_order_id']} replaces {cited['change_order_id']} before billing these hours."
+    )
+
+
+def _card(index, flag, ticket, emails, status, token, orders=()):
     # A report from a newer matcher can hold reasons this screen has no wording for.
     reasons = [REASONS.get(reason, reason.replace("_", " ").capitalize()) for reason in flag["reasons"]]
     reasons = "".join(f"<li>{escape(reason)}</li>" for reason in reasons or [NO_EVIDENCE])
@@ -79,12 +131,21 @@ def _card(index, flag, ticket, emails, status, token):
               <p class="meta">{_source(match)}</p>
             </section>
         """)
+    for cited, order in _possible_replacements(flag, orders):
+        evidence.append(f"""
+            <section>
+              <h3>Possible replacement · {escape(order["change_order_id"])}</h3>
+              <p>{escape(order["status"].capitalize())}</p>
+              <p>{escape(_replacement_note(ticket, cited, order))}</p>
+              <p class="meta">{_source(order)}</p>
+            </section>
+        """)
     for match in flag["email_matches"]:
         email = emails[flag["job_id"], match["email_id"]]
         candidates = match["candidate_ticket_ids"]
         ambiguity = ""
         if len(candidates) > 1:
-            ambiguity = f'<p>Possible tickets {escape(", ".join(candidates))}. Check which one matches.</p>'
+            ambiguity = f"<p>{escape(_shared_email_note(match, ticket))}</p>"
         evidence.append(f"""
             <section>
               <h3>Possible email match · {escape(email["email_id"])}</h3>
@@ -166,7 +227,10 @@ def review_server(report, database, port):
                     "SELECT ticket, status FROM decisions WHERE report = ?", (report_key,)
                 ))
             cards = [
-                _card(index, flag, tickets[flag["job_id"], flag["ticket_id"]], emails, statuses.get(index), token)
+                _card(
+                    index, flag, tickets[flag["job_id"], flag["ticket_id"]], emails, statuses.get(index), token,
+                    report.get("change_orders", []),
+                )
                 for index, flag in enumerate(queue)
             ]
             if unresolved:

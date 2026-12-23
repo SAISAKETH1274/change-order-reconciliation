@@ -68,3 +68,48 @@ class ReviewTests(unittest.TestCase):
         self.assertNotIn("Ticket TT-021", page)
         self.assertEqual(page.count("Dismiss flag"), 2)
         self.assertEqual(page.count("Dismiss ticket"), 1)
+
+    def test_shared_email_note_names_every_ticket(self):
+        records = import_records(
+            EXAMPLES / "change_orders.csv", EXAMPLES / "time_tickets.csv", EXAMPLES / "emails.csv"
+        )
+        emails = {(row["job_id"], row["email_id"]): row for row in records["emails"]}
+        first = records["time_tickets"][2]
+        card = _card(0, reconcile(records)[2], first, emails, None, "test-token")
+        self.assertNotIn("may apply to", card)
+        for extra, listed in (("TT-023", "both TT-020 and TT-023"), ("TT-024", "TT-020, TT-023, and TT-024")):
+            records["time_tickets"].append({**first, "ticket_id": extra})
+            for index in (2, -1):
+                with self.subTest(extra=extra, index=index):
+                    ticket = records["time_tickets"][index]
+                    card = _card(0, reconcile(records)[index], ticket, emails, None, "test-token")
+                    self.assertIn(f"EM-001 may apply to {listed}. Check whether", card)
+                    self.assertIn("for the same outlet move or overlap", card)
+                    self.assertNotIn("Check which one matches", card)
+
+    def test_possible_replacement_is_separate_from_the_cited_request(self):
+        records = import_records(EXAMPLES / "change_orders.csv", EXAMPLES / "time_tickets.csv")
+        cited, other = records["change_orders"][:2]
+        cited["status"] = "rejected"
+        ticket = records["time_tickets"][0]
+        title = "Relocate reception desk outlets - revised"
+        for changes, shown in (
+            ({"title": title, "status": "submitted"}, "at a revised price and is still pending"),
+            ({"title": title, "status": "approved"}, "at a revised price and is approved"),
+            ({"title": title, "status": "submitted", "requested_amount": "860.50"}, "same work and is still pending"),
+            ({"title": title, "status": "void"}, None),
+            ({"title": title, "status": "submitted", "job_id": "OTHER"}, None),
+            ({"title": "Relocate reception desk", "status": "submitted"}, None),
+        ):
+            with self.subTest(changes=changes):
+                orders = [cited, {**other, **changes}]
+                decision = reconcile({**records, "change_orders": orders})[0]
+                self.assertEqual(decision["reasons"], ["change_request_rejected"])
+                card = _card(0, decision, ticket, {}, None, "test-token", orders)
+                self.assertIn("Matched change request · CO-001", card)
+                if shown is None:
+                    self.assertNotIn("Possible replacement", card)
+                else:
+                    self.assertIn("Possible replacement · CO-002", card)
+                    self.assertIn(shown, card)
+                    self.assertIn("change_orders.csv · line 3", card)

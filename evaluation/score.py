@@ -52,7 +52,7 @@ def main(job):
         if "expected_warning" not in case:
             continue
         for ticket in case["expected_warning"]["ticket_ids"]:
-            card = unescape(_card(0, decisions[ticket], tickets[ticket], emails, None, ""))
+            card = unescape(_card(0, decisions[ticket], tickets[ticket], emails, None, "", records["change_orders"]))
             print(f"{ticket} {'shown' if case['expected_warning']['text'] in card else 'not shown'}")
 
 
