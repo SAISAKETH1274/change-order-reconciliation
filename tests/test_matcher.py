@@ -51,6 +51,39 @@ class MatcherTests(unittest.TestCase):
         self.assertFalse(decision["flag"])
         self.assertEqual(decision["change_request_matches"][0]["change_order_id"], "CO-002")
 
+    def test_rejected_or_void_request_does_not_clear_flag(self):
+        ticket = self.records["time_tickets"][2]
+        order = self.records["change_orders"][0]
+        order["title"] = "Relocate break room floor outlet"
+        for reference in (None, order["change_order_id"]):
+            for status in ("draft", "submitted", "approved", "rejected", "void"):
+                with self.subTest(reference=reference, status=status):
+                    ticket["change_order_id"] = reference
+                    order["status"] = status
+                    decision = reconcile(self.records)[2]
+                    inactive = status in ("rejected", "void")
+                    self.assertEqual(decision["flag"], inactive)
+                    self.assertEqual(
+                        decision["reasons"],
+                        [f"change_request_{status}", "email_requests_matching_work"] if inactive else [],
+                    )
+                    match, = decision["change_request_matches"]
+                    self.assertEqual(match["status"], status)
+
+    def test_inactive_request_flags_without_other_evidence(self):
+        self.records["emails"] = []
+        self.records["change_orders"][0]["status"] = "void"
+        decision = reconcile(self.records)[0]
+        self.assertEqual(decision["reasons"], ["change_request_void"])
+
+    def test_active_request_clears_flag_despite_rejected_duplicate(self):
+        rejected, active = self.records["change_orders"][:2]
+        rejected.update(title="Relocate break room floor outlet", status="rejected")
+        active.update(title="Move break room floor box", status="submitted")
+        decision = reconcile(self.records)[2]
+        self.assertFalse(decision["flag"])
+        self.assertEqual([match["status"] for match in decision["change_request_matches"]], ["rejected", "submitted"])
+
     def test_context_match_exposes_ambiguity_and_excludes_other_jobs(self):
         floor_move = self.records["time_tickets"][2]
         self.records["time_tickets"].extend([
