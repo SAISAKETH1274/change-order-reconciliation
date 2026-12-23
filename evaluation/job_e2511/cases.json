@@ -66,8 +66,27 @@
       "TT-105"
     ],
     "question": "This is routine work, but the notes do not say so. Should a manager have to look at it?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-104": {
+        "flag": false,
+        "needs_review": true,
+        "reasons": [],
+        "matching_email_ids": [],
+        "matching_change_order_ids": []
+      },
+      "TT-105": {
+        "flag": false,
+        "needs_review": true,
+        "reasons": [],
+        "matching_email_ids": [],
+        "matching_change_order_ids": []
+      }
+    },
+    "rationale": "TT-104 gives a location and hours but no work description. TT-105 describes the work, but rough-in and cleanup do not establish whether it was in scope.",
+    "scoring": {
+      "correctly_routed_to_review": 2,
+      "manager_workload_tickets": 2
+    }
   },
   {
     "case": "rejected-then-resubmitted",
