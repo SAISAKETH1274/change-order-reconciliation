@@ -45,6 +45,10 @@ def main():
     if args.reconcile:
         flagged = sum(decision["flag"] for decision in records["reconciliation"])
         print(f"Flagged {flagged} of {len(records['time_tickets'])} tickets for review.")
+        unresolved = sum(decision["needs_review"] for decision in records["reconciliation"])
+        if unresolved:
+            verb = "ticket needs" if unresolved == 1 else "tickets need"
+            print(f"{unresolved} more {verb} review: no matching change order or other evidence.")
     return 0
 
 

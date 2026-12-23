@@ -33,6 +33,8 @@ Run the matcher by adding `--reconcile` to the example command. The output inclu
 
 A rejected or void change order does not clear a ticket. If every matching change order is rejected or void, the ticket is flagged with `change_request_rejected` or `change_request_void`. Draft, submitted, and approved change orders clear the ticket. Each match in the output includes the change order's status.
 
+A ticket with no flag, no matching change order, and no “per base scope” crew note has `needs_review` set to true. The rules found nothing either way, so a person should check it. Its `flag` stays false and its `reasons` stay empty.
+
 The rules use explicit IDs within the same job when available. For contextual email matches, the first version recognizes moves involving a small set of electrical items and locations. It requires a request phrase and a ticket dated within three days of the email, including the same day. It treats “floor box” and “floor outlet” as the same item. If several tickets fit the same email, the report includes all candidate ticket IDs so a reviewer can check the link. Change-order titles can match by location and work because the current log has no date column.
 
 Crew notes can supply evidence on their own when they include phrases such as “extra work” or “at owner request.” These phrase rules can miss paraphrases and misread context. A flag identifies a ticket for review. The input files contain no billing records.

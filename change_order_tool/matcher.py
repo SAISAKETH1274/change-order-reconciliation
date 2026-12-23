@@ -12,6 +12,8 @@ MOVE = re.compile(r"\b(?:move|moved|relocate|relocated)\b")
 REQUEST = re.compile(r"\b(?:please|requested|at (?:the )?owner(?:'s)? request)\b")
 EXTRA = re.compile(r"\b(?:extra work|out[- ]of[- ]scope|at (?:the )?owner(?:'s)? request)\b")
 
+BASE_SCOPE = re.compile(r"(?<!not )\bper (?:the )?base scope\b")
+
 
 def _work_details(text):
     text = text.lower()
@@ -92,6 +94,8 @@ def reconcile(records):
             "source": ticket["source"],
             "flag": bool(reasons),
             "reasons": reasons,
+            # Nothing was found either way, which differs from a ticket the rules could clear.
+            "needs_review": not reasons and not matches and not BASE_SCOPE.search(ticket["description"].lower()),
             "email_matches": emails,
             "change_request_matches": [
                 {

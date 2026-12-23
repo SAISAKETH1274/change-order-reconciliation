@@ -84,6 +84,22 @@ class MatcherTests(unittest.TestCase):
         self.assertFalse(decision["flag"])
         self.assertEqual([match["status"] for match in decision["change_request_matches"]], ["rejected", "submitted"])
 
+    def test_needs_review_marks_only_tickets_without_evidence(self):
+        self.assertEqual([row["needs_review"] for row in reconcile(self.records)], [False] * 5)
+        ticket = self.records["time_tickets"][3]
+        for description, expected in (
+            ("Installed south corridor fixtures", True),
+            ("Relocated lobby receptacle", True),
+            ("Installed fixtures, not per base scope", True),
+            ("Installed fixtures per the base scope", False),
+            ("Installed fixtures as extra work", False),
+        ):
+            with self.subTest(description=description):
+                ticket["description"] = description
+                decision = reconcile(self.records)[3]
+                self.assertEqual(decision["needs_review"], expected)
+                self.assertEqual(decision["flag"], "extra work" in description)
+
     def test_context_match_exposes_ambiguity_and_excludes_other_jobs(self):
         floor_move = self.records["time_tickets"][2]
         self.records["time_tickets"].extend([
