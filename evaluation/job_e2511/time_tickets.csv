@@ -1,0 +1,9 @@
+job_id,ticket_id,work_date,description,hours,change_order_id
+E-2511,TT-101,2026-12-01,Moved floor outlet in break room,3,
+E-2511,TT-102,2026-12-02,"Break room: moved floor box, patched slab",5.5,
+E-2511,TT-103,2026-12-02,Ran new circuit for owner's copier. GC super asked for it on site,4,
+E-2511,TT-104,2026-12-03,Worked on second floor,8,
+E-2511,TT-105,2026-12-03,Finished rough-in and misc cleanup,6,
+E-2511,TT-106,2026-12-04,Relocated conference room data drops,5,CO-101
+E-2511,TT-107,2026-12-04,Installed lobby fixtures per base scope,7.5,
+E-2511,TT-108,2026-12-07,Ran south corridor conduit for door hardware,6,CO-102

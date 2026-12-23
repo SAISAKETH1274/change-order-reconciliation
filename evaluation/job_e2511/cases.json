@@ -1,0 +1,58 @@
+[
+  {
+    "case": "one-email-two-tickets",
+    "ticket_ids": [
+      "TT-101",
+      "TT-102"
+    ],
+    "question": "One email asks for one outlet move, and both tickets describe that move. What should happen to each ticket, and what should the card say?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "crew-only-extra-work",
+    "ticket_ids": [
+      "TT-103"
+    ],
+    "question": "Only the crew note says this was requested. Is that enough to flag it?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "vague-routine-work",
+    "ticket_ids": [
+      "TT-104",
+      "TT-105"
+    ],
+    "question": "This is routine work, but the notes do not say so. Should a manager have to look at it?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "rejected-then-resubmitted",
+    "ticket_ids": [
+      "TT-106"
+    ],
+    "question": "The ticket cites rejected CO-101. CO-103 is the resubmission and is still pending. Should the ticket be flagged?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "base-scope-control",
+    "ticket_ids": [
+      "TT-107"
+    ],
+    "question": "Base-scope work with a scheduling email about it. Should it stay clear?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "approved-request-control",
+    "ticket_ids": [
+      "TT-108"
+    ],
+    "question": "The cited request is approved and matches the work. Should it stay clear?",
+    "expected": null,
+    "rationale": null
+  }
+]
