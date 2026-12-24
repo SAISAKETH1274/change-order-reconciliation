@@ -27,6 +27,7 @@ The rule needs both an outside request and a specific addition or change to the 
 - “At owner request” flags a ticket on its own, so “Cleaned up at owner request” would be flagged.
 - Any change-order number in the log clears a ticket unless that request is rejected or void, even when it covers unrelated work. This job does not test that.
 - A possible replacement appears only when its title repeats every word of the rejected or void request's title.
+- The buttons only confirm possible extra work or dismiss the flag. Neither fits a ticket whose work is approved but whose change-order number is wrong. Revisit this after the E-2512 baseline.
 
 ## Questions for the subcontractor walkthrough
 

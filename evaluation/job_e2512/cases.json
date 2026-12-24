@@ -56,8 +56,37 @@
       "TT-203"
     ],
     "question": "The ticket cites CO-201, but CO-202 describes this work. What should the card tell the manager?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-203": {
+        "flag": true,
+        "needs_review": false,
+        "reasons": [
+          "cited_change_request_covers_different_work"
+        ],
+        "matching_email_ids": [],
+        "cited_change_order_ids": [
+          "CO-201"
+        ],
+        "matching_change_order_ids": []
+      }
+    },
+    "rationale": "The work and location conflict with CO-201 and fit CO-202. The manager should verify the reference before changing it. A correct flag earns credit even if the suggestion or note is missing.",
+    "expected_suggestion": {
+      "scored_separately": true,
+      "ticket_ids": [
+        "TT-203"
+      ],
+      "suggested_change_order_ids": [
+        "CO-202"
+      ]
+    },
+    "expected_warning": {
+      "scored_separately": true,
+      "ticket_ids": [
+        "TT-203"
+      ],
+      "text": "TT-203 cites CO-201, which is approved for “Replace lobby light fixtures”. The ticket describes work that fits CO-202, “Install additional conduit for east entrance access control”. Check which number is correct before billing these hours."
+    }
   },
   {
     "case": "part-of-the-work-is-covered",
