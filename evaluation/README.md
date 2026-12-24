@@ -75,8 +75,9 @@ We wrote 16 notes and their desired outcomes (`a5c5d43`) before the rule existed
 
 - It missed two of seven notes with separate work. It does not know “EV charger,” and it knows “card readers” and “badge readers” but not “readers” alone.
 - All seven notes that should clear did. One was luck: “Hung readers at east door and added an outlet to power them” cleared because “readers” was not recognized, not because the outlet serves the readers.
-- It can mistake a source panel for added work. “Swapped lobby lights and ran new feed from electrical room panel” is flagged, and the card would wrongly describe an added panel.
 - Work of the same kind as the request is not separated, so an outlet added on a circuits request would clear.
+
+A later fix corrected how the card names added work. “Ran a new feed from the existing panel” now asks about the feed, not the panel where it starts. A new panel is flagged even when it serves the covered lights, while a circuit or feed that serves them still clears. We wrote nine notes with their outcomes and card wording (`89efadb`) before the fix. The old version got 4 right and the new one got all 9. Every decision in both jobs stayed the same.
 
 All five labels now match, but every rule was written with these five tickets in view. The fresh checks are the better guide to how the rules handle new wording.
 
@@ -97,5 +98,6 @@ All five labels now match, but every rule was written with these five tickets in
     python3 evaluation/cited_conflicts.py evaluation/fresh_vague_notes.json
     python3 evaluation/cited_conflicts.py evaluation/fresh_work_locations.json
     python3 evaluation/partial_coverage.py
+    python3 evaluation/partial_coverage.py evaluation/fresh_added_feeds.json
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.

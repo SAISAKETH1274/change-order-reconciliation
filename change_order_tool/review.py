@@ -12,7 +12,7 @@ from secrets import token_urlsafe
 import sqlite3
 from urllib.parse import parse_qs
 
-from .matcher import INACTIVE_STATUSES, WORK_KINDS, _named, _places, _work_details
+from .matcher import FEED, INACTIVE_STATUSES, WORK_KINDS, _added_item, _named, _places, _work_details
 
 
 STATUSES = {"confirmed": "Confirmed for follow-up", "dismissed": "Dismissed"}
@@ -137,9 +137,15 @@ def _partial_note(ticket, order, uncovered):
             f"{_cited_for(ticket, order)} The ticket also mentions other work without describing it. "
             f"Ask what it was, and {share} to it, before billing."
         )
-    pattern = re.compile(rf"\b(?:{'|'.join(WORK_KINDS.values())})\b")
-    # The matcher lists a clause only when it names known work, so each has at least one item.
-    items = [max((match.group() for match in pattern.finditer(clause)), key=len) for clause in uncovered]
+    # The matcher lists a clause only when it adds a known item.
+    items = [_added_item(clause) for clause in uncovered]
+    if len(items) == 1 and (FEED.fullmatch(items[0]) or items[0] in ("panel", "panels")):
+        action = "running" if FEED.fullmatch(items[0]) else "installing"
+        new = "new" if items[0].endswith("s") else "a new"
+        return (
+            f"{_cited_for(ticket, order)} The ticket also describes {action} {new} {items[0]}. "
+            f"Check whether that work was covered by {number}."
+        )
     phrases = []
     for clause, item in zip(uncovered, items):
         action = "moved" if re.search(r"\b(?:moved|relocated)\b", clause) else "added"

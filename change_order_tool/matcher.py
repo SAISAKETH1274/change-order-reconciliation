@@ -138,6 +138,24 @@ UNNAMED_WORK = re.compile(r"\b(?:extra|additional|other) (?:work|stuff|things|it
 # "Added an outlet to power them" serves the work already named, so it is not separate.
 SERVES_COVERED_WORK = re.compile(r"\b(?:for|to \w+|feeding|powering|serving) (?:them|it|these|those)\b")
 
+FEED = re.compile(r"\b(?:feeders?|feeds?|home ?runs?)\b")
+ADDED_ITEM = re.compile(rf"{FEED.pattern}|\b(?:{'|'.join(WORK_KINDS.values())})\b")
+# "Ran a feed from the existing panel" adds the feed. The panel is only where it starts.
+SOURCE_PANEL = re.compile(
+    rf"\b(?:from|out of|off of|off|into) (?:the )?(?:existing )?(?:{_ANY_PLACE} )?panels?\b"
+)
+INSTALLED_PANEL = re.compile(r"\b(?:added|installed|mounted|put in) (?:(?:a|an|the|new|additional) )*(?:sub ?)?panels?\b")
+
+
+def _added_item(clause):
+    """Name what a clause adds, or return None when it adds nothing the matcher knows."""
+    clause = SOURCE_PANEL.sub(" ", clause)
+    action = NEW_WORK.search(clause)
+    if action is None:
+        return None
+    item = ADDED_ITEM.search(clause, action.end()) or ADDED_ITEM.search(clause)
+    return item and item.group()
+
 
 def _beyond_request(description, title, reference):
     """Return clauses that add work the cited title does not cover, and whether unnamed work is mentioned."""
@@ -147,10 +165,13 @@ def _beyond_request(description, title, reference):
         return [], False
     separate, unnamed = [], False
     for clause in CLAUSE_BREAK.split(text):
-        kinds = _named(WORK_KINDS, clause)
-        if kinds & covered or SERVES_COVERED_WORK.search(clause):
+        # A new panel goes beyond the request even when it serves the covered work.
+        new_panel = "power" not in covered and INSTALLED_PANEL.search(clause)
+        serves = _named(WORK_KINDS, clause) & covered or SERVES_COVERED_WORK.search(clause)
+        if serves and not new_panel:
             continue
-        if kinds and NEW_WORK.search(clause):
+        item = _added_item(clause)
+        if item and not (FEED.fullmatch(item) and "power" in covered):
             separate.append(clause.strip())
         # "Extra work per CO-201" means the cited request itself.
         elif UNNAMED_WORK.search(clause) and reference.lower() not in clause:
