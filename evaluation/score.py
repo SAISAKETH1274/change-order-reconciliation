@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from change_order_tool.importer import import_records
 from change_order_tool.matcher import reconcile
-from change_order_tool.review import _card
+from change_order_tool.review import _card, _suggested_requests
 
 
 def _print_reference_scores(expected, actuals, cases):
@@ -53,9 +53,12 @@ def main(job):
             "matching_email_ids": [match["email_id"] for match in decision["email_matches"]],
             "matching_change_order_ids": [match["change_order_id"] for match in decision["change_request_matches"]],
             "cited_change_order_ids": [value for value in [tickets[ticket]["change_order_id"]] if value],
-            # The matcher has no such output yet. These are the names a fix should use.
+            # The matcher has no partial matches yet. This is the name a fix should use.
             "partial_change_order_ids": decision.get("partial_change_order_ids", []),
-            "suggested_change_order_ids": decision.get("suggested_change_order_ids", []),
+            "suggested_change_order_ids": [
+                order["change_order_id"]
+                for order in _suggested_requests(decision, tickets[ticket], records["change_orders"])
+            ],
         }
         actuals[ticket] = actual
         differences = [f"{key}: expected {label[key]}, got {actual[key]}" for key in label if label[key] != actual[key]]

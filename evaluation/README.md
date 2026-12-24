@@ -33,21 +33,21 @@ The rule needs both an outside request and a specific addition or change to the 
 
 Job E-2512 has five tickets that cite approved change orders. It targets one known gap, so its scores are not an overall accuracy figure. The labels were committed (`d5c4bec`) before the first run.
 
-| Measure | First run | Conflict rule |
-| --- | --- | --- |
-| Tickets fully matching labels | 1 of 5 | 3 of 5 |
-| Flags raised | 0 of 3 | 2 of 3 |
-| Routed to review | 0 of 1 | 0 of 1 |
-| Suggestions shown | 0 of 1 | 0 of 1 |
-| Card notes shown | 0 of 4 | 0 of 4 |
-| Tickets in the queue, 4 expected | 0 | 2 |
+| Measure | First run | Conflict rule | Cited request on card | Possible match on card |
+| --- | --- | --- | --- | --- |
+| Tickets fully matching labels | 1 of 5 | 3 of 5 | 3 of 5 | 3 of 5 |
+| Flags raised | 0 of 3 | 2 of 3 | 2 of 3 | 2 of 3 |
+| Routed to review | 0 of 1 | 0 of 1 | 0 of 1 | 0 of 1 |
+| Suggestions shown | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 |
+| Card notes shown | 0 of 4 | 0 of 4 | 1 of 4 | 2 of 4 |
+| Tickets in the queue, 4 expected | 0 | 2 | 2 | 2 |
 
 The rule flags a cited request only when the kind of work and the place both clearly differ. It changed TT-201 and TT-203 and no other ticket in either job. TT-204 and TT-205 are still missed.
 
 We wrote 12 fresh pairs and their desired outcomes (`45139f4`) before the rule existed. It got 6 right.
 
 - It caught 1 of 6 real mismatches. Two misses differ in only one of work or place, which is the known cost of requiring both. The other three name work or places missing from the word lists, such as a loading dock, an exhaust fan, and an EV charger.
-- It left 5 of 6 matching pairs clear. It wrongly flagged “Ran feed from electrical room panel for new cans” against the lobby lights request, because it does not know that “cans” are lights and reads the panel's room as the work location.
+- It left 5 of 6 matching pairs clear. It wrongly flagged “Ran feed from electrical room panel for new cans” against the lobby lights request, because it does not know that “cans” are lights and reads the panel's room as the work location. The room a feed comes from can differ from the place where the work happens. Resolve that before expanding the rule, and never treat an unfamiliar term as a mismatch.
 
 ## Questions for the subcontractor walkthrough
 

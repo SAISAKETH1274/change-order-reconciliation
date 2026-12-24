@@ -12,7 +12,7 @@ from secrets import token_urlsafe
 import sqlite3
 from urllib.parse import parse_qs
 
-from .matcher import INACTIVE_STATUSES, _work_details
+from .matcher import INACTIVE_STATUSES, WORK_KINDS, _named, _places, _work_details
 
 
 STATUSES = {"confirmed": "Confirmed for follow-up", "dismissed": "Dismissed"}
@@ -117,6 +117,22 @@ def _cited_for(ticket, order):
     return f"{ticket['ticket_id']} cites {order['change_order_id']}, which {state} for “{order['title']}”."
 
 
+def _suggested_requests(flag, ticket, orders):
+    """Find live requests that share both the kind of work and the place when the cited one conflicts."""
+    if not flag.get("conflicting_change_requests"):
+        return []
+
+    def shares_work_and_place(title):
+        ours, theirs = (" ".join(text.lower().split()) for text in (ticket["description"], title))
+        return _named(WORK_KINDS, ours) & _named(WORK_KINDS, theirs) and _places(ours) & _places(theirs)
+
+    return [
+        order for order in orders
+        if order["job_id"] == flag["job_id"] and order["status"] not in INACTIVE_STATUSES
+        and shares_work_and_place(order["title"])
+    ]
+
+
 def _card(index, flag, ticket, emails, status, token, orders=()):
     # A report from a newer matcher can hold reasons this screen has no wording for.
     reasons = [REASONS.get(reason, reason.replace("_", " ").capitalize()) for reason in flag["reasons"]]
@@ -135,14 +151,31 @@ def _card(index, flag, ticket, emails, status, token, orders=()):
         missing_request = "<p>No matching change request found in the imported log.</p>"
     # Repeat the crew's words next to the cited request so the two can be compared.
     work = f"<p><strong>{escape(ticket['description'])}</strong></p>" if conflicts else ""
+    suggestions = _suggested_requests(flag, ticket, orders)
     for order in conflicts:
         note = (
             f"{_cited_for(ticket, order)} The ticket describes different work. "
             "Check the change-order number before billing these hours."
         )
+        # The suggestion below carries the full note, so do not repeat it here.
+        note = "" if suggestions else f"<p>{escape(note)}</p>"
         evidence.append(f"""
             <section>
               <h3>Cited change request · {escape(order["change_order_id"])}</h3>
+              <p><strong>{escape(order["title"])}</strong></p>
+              <p>{escape(order["status"].capitalize())}</p>
+              {note}
+              <p class="meta">{_source(order)}</p>
+            </section>
+        """)
+    for order in suggestions:
+        note = (
+            f"{_cited_for(ticket, conflicts[0])} The ticket describes work that fits {order['change_order_id']}, "
+            f"“{order['title']}”. Check which number is correct before billing these hours."
+        )
+        evidence.append(f"""
+            <section>
+              <h3>Possible match · {escape(order["change_order_id"])}</h3>
               <p><strong>{escape(order["title"])}</strong></p>
               <p>{escape(order["status"].capitalize())}</p>
               <p>{escape(note)}</p>

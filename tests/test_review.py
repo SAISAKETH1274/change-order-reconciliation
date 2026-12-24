@@ -130,3 +130,32 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn(f"TT-018 cites CO-001, which {state} for “Replace lobby light fixtures”.", card)
                 self.assertIn("change_orders.csv · line 2", card)
                 self.assertNotIn("No matching change request found", card)
+
+    def test_possible_match_needs_the_same_work_and_place(self):
+        records = import_records(EXAMPLES / "change_orders.csv", EXAMPLES / "time_tickets.csv")
+        cited, other = records["change_orders"][:2]
+        cited["title"] = "Replace lobby light fixtures"
+        ticket = records["time_tickets"][0]
+        ticket["description"] = "Ran conduit for east entrance card readers"
+        fits = "Install additional conduit for east entrance access control"
+        for changes, shown in (
+            ({"title": fits, "status": "approved"}, True),
+            ({"title": fits, "status": "void"}, False),
+            ({"title": fits, "status": "approved", "job_id": "OTHER"}, False),
+            ({"title": "Install access control in server room", "status": "approved"}, False),
+            ({"title": "Add outlets at east entrance", "status": "approved"}, False),
+        ):
+            with self.subTest(changes=changes):
+                orders = [cited, {**other, **changes}]
+                decision = reconcile({**records, "change_orders": orders})[0]
+                self.assertEqual(decision["reasons"], ["cited_change_request_covers_different_work"])
+                self.assertEqual(decision["change_request_matches"], [])
+                card = _card(0, decision, ticket, {}, None, "test-token", orders)
+                self.assertIn("Cited change request · CO-001", card)
+                if shown:
+                    self.assertIn("Possible match · CO-002", card)
+                    self.assertIn("change_orders.csv · line 3", card)
+                    self.assertIn("Check which number is correct before billing", card)
+                else:
+                    self.assertNotIn("Possible match", card)
+                    self.assertIn("Check the change-order number before billing", card)
