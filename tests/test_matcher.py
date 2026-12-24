@@ -173,6 +173,30 @@ class MatcherTests(unittest.TestCase):
         self.assertEqual(decision["reasons"], ["change_request_rejected"])
         self.assertFalse(decision["needs_review"])
 
+    def test_work_beyond_the_cited_request_is_a_partial_match(self):
+        ticket = self.records["time_tickets"][3]
+        order = self.records["change_orders"][0]
+        ticket["change_order_id"] = order["change_order_id"]
+        order["title"] = "Replace lobby light fixtures"
+        for description, flag, review, uncovered in (
+            ("Swapped lobby lights and added a receptacle at reception", True, False, ["added a receptacle at reception"]),
+            ("Swapped lobby lights, patched the fixture openings, and hauled off the old fixtures", False, False, []),
+            ("Swapped lobby lights and did some extra work", False, True, []),
+            ("Swapped lobby lights, extra work per CO-001", False, False, []),
+            ("Swapped lobby lights, added a circuit for them", False, False, []),
+        ):
+            with self.subTest(description=description):
+                ticket["description"] = description
+                decision = reconcile(self.records)[3]
+                self.assertEqual((decision["flag"], decision["needs_review"]), (flag, review))
+                self.assertEqual(decision["uncovered_work"], uncovered)
+                self.assertEqual(
+                    decision["reasons"], ["work_not_covered_by_cited_change_request"] if flag else []
+                )
+                partial = flag or review
+                self.assertEqual(len(decision["partial_change_requests"]), int(partial))
+                self.assertEqual(len(decision["change_request_matches"]), int(not partial))
+
     def test_context_match_exposes_ambiguity_and_excludes_other_jobs(self):
         floor_move = self.records["time_tickets"][2]
         self.records["time_tickets"].extend([

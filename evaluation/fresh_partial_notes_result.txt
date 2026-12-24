@@ -1,0 +1,20 @@
+ok    expected flag, got flag: Swapped lobby lights and added a receptacle at reception
+ok    expected flag, got flag: Changed lobby fixtures. Also ran a new circuit to the server room
+ok    expected flag, got flag: Replaced lobby lighting, plus mounted two cameras at front entrance
+ok    expected flag, got flag: Ran pipe for east door badge readers and added data drops by the window
+WRONG expected flag, got clear [outcome, partial match, uncovered work]: Finished lobby lights then hooked up an EV charger
+ok    expected flag, got flag: Swapped lobby lights & put in a floor box
+WRONG expected flag, got clear [outcome, partial match, uncovered work]: Installed readers at east entrance, moved two outlets while we were there
+ok    expected clear, got clear: Swapped lobby lights, patched the fixture openings, and hauled off the old fixtures
+ok    expected clear, got clear: Swapped lobby lights and reused the existing circuit
+ok    expected clear, got clear: Swapped lobby lights, turned off the panel and locked it out
+ok    expected clear, got clear: Hung readers at east door and added an outlet to power them
+ok    expected clear, got clear: Replaced lobby lights and added new dimmers
+ok    expected clear, got clear: Swapped lobby lights, ran a new circuit to feed the fixtures
+ok    expected clear, got clear: Swapped lobby lights, extra work per CO-1
+ok    expected review, got review: Swapped lobby lights and did some extra work
+ok    expected review, got review: Swapped lobby lights plus some other stuff
+
+Correct outcome: 14 of 16
+Correct partial match: 14 of 16
+Correct uncovered work: 14 of 16

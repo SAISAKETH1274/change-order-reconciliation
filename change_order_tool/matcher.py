@@ -103,6 +103,32 @@ def _names_no_work(description, reference):
     return re.search(r"\w", FILLER.sub(" ", text)) is None
 
 
+CLAUSE_BREAK = re.compile(r"[,.;&]|\b(?:and|also|plus|then)\b")
+NEW_WORK = re.compile(r"\b(?:added|installed|ran|mounted|pulled|wired|moved|relocated|put in)\b")
+UNNAMED_WORK = re.compile(r"\b(?:extra|additional|other) (?:work|stuff|things|items)\b")
+# "Added an outlet to power them" serves the work already named, so it is not separate.
+SERVES_COVERED_WORK = re.compile(r"\b(?:for|to \w+|feeding|powering|serving) (?:them|it|these|those)\b")
+
+
+def _beyond_request(description, title, reference):
+    """Return clauses that add work the cited title does not cover, and whether unnamed work is mentioned."""
+    text = " ".join(description.lower().split())
+    covered = _named(WORK_KINDS, title.lower())
+    if not covered & _named(WORK_KINDS, text):
+        return [], False
+    separate, unnamed = [], False
+    for clause in CLAUSE_BREAK.split(text):
+        kinds = _named(WORK_KINDS, clause)
+        if kinds & covered or SERVES_COVERED_WORK.search(clause):
+            continue
+        if kinds and NEW_WORK.search(clause):
+            separate.append(clause.strip())
+        # "Extra work per CO-201" means the cited request itself.
+        elif UNNAMED_WORK.search(clause) and reference.lower() not in clause:
+            unnamed = True
+    return separate, unnamed
+
+
 def _crew_reports_extra_work(description):
     text = " ".join(description.lower().replace("\u2019", "'").split())
     if EXTRA.search(text):
@@ -186,15 +212,22 @@ def reconcile(records):
             and _names_no_work(ticket["description"], reference)
         ]
         matches = [order for order in matches if order not in conflicts and order not in unverified]
+        partial, uncovered = [], []
+        if reference is not None and matches and matches[0]["status"] not in INACTIVE_STATUSES:
+            uncovered, unnamed = _beyond_request(ticket["description"], matches[0]["title"], reference)
+            if uncovered or unnamed:
+                partial, matches = matches, []
 
         reasons = []
         if conflicts:
             reasons.append("cited_change_request_covers_different_work")
-        elif reference is not None and not matches and not unverified:
+        elif uncovered:
+            reasons.append("work_not_covered_by_cited_change_request")
+        elif reference is not None and not matches and not unverified and not partial:
             reasons.append("referenced_change_request_missing")
         # A rejected or void request does not cover the work, but any other match does.
         statuses = {order["status"] for order in matches}
-        if statuses.issubset(INACTIVE_STATUSES) and not unverified:
+        if statuses.issubset(INACTIVE_STATUSES) and not unverified and not partial:
             reasons.extend(f"change_request_{status}" for status in INACTIVE_STATUSES if status in statuses)
             if _crew_reports_extra_work(ticket["description"]):
                 reasons.append("crew_reported_extra_work")
@@ -207,7 +240,7 @@ def reconcile(records):
             "flag": bool(reasons),
             "reasons": reasons,
             # Nothing was found either way, which differs from a ticket the rules could clear.
-            "needs_review": bool(unverified) or (
+            "needs_review": bool(unverified) or bool(partial and not uncovered) or (
                 not reasons and not matches and not BASE_SCOPE.search(ticket["description"].lower())
             ),
             "email_matches": emails,
@@ -235,5 +268,14 @@ def reconcile(records):
                 }
                 for order in unverified
             ],
+            "partial_change_requests": [
+                {
+                    "change_order_id": order["change_order_id"],
+                    "status": order["status"],
+                    "source": order["source"],
+                }
+                for order in partial
+            ],
+            "uncovered_work": uncovered,
         })
     return decisions

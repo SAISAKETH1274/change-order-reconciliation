@@ -53,8 +53,7 @@ def main(job):
             "matching_email_ids": [match["email_id"] for match in decision["email_matches"]],
             "matching_change_order_ids": [match["change_order_id"] for match in decision["change_request_matches"]],
             "cited_change_order_ids": [value for value in [tickets[ticket]["change_order_id"]] if value],
-            # The matcher has no partial matches yet. This is the name a fix should use.
-            "partial_change_order_ids": decision.get("partial_change_order_ids", []),
+            "partial_change_order_ids": [row["change_order_id"] for row in decision["partial_change_requests"]],
             "suggested_change_order_ids": [
                 order["change_order_id"]
                 for order in _suggested_requests(decision, tickets[ticket], records["change_orders"])

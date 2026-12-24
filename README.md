@@ -37,6 +37,8 @@ A cited change order does not clear a ticket when both the kind of work and the 
 
 A cited change order also does not clear a ticket whose note names no work, such as “Continued work from yesterday.” That ticket has `needs_review` set to true and no flag, and the request is listed under `unverified_change_requests`. A note with any word the rule does not recognize is not treated as vague.
 
+A ticket can also describe more than its change order covers. When one part of the note fits the cited request and a separate part adds a different kind of work, the ticket is flagged with `work_not_covered_by_cited_change_request`. The request is listed under `partial_change_requests` and the added work under `uncovered_work`. If the note mentions extra work without naming it, the ticket goes to review without a flag.
+
 A ticket with no flag, no matching change order, and no “per base scope” crew note has `needs_review` set to true. The rules found nothing either way, so a person should check it. Its `flag` stays false and its `reasons` stay empty.
 
 The rules use explicit IDs within the same job when available. For contextual email matches, the first version recognizes moves involving a small set of electrical items and locations. It requires a request phrase and a ticket dated within three days of the email, including the same day. It treats “floor box” and “floor outlet” as the same item. If several tickets fit the same email, the report includes all candidate ticket IDs so a reviewer can check the link. Change-order titles can match by location and work because the current log has no date column.
