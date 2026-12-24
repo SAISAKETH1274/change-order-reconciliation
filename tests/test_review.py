@@ -159,3 +159,19 @@ class ReviewTests(unittest.TestCase):
                 else:
                     self.assertNotIn("Possible match", card)
                     self.assertIn("Check the change-order number before billing", card)
+
+    def test_vague_cited_ticket_shows_the_request_to_verify(self):
+        records = import_records(EXAMPLES / "change_orders.csv", EXAMPLES / "time_tickets.csv")
+        ticket = records["time_tickets"][0]
+        ticket["description"] = "Continued work from yesterday"
+        for hours, which in (("8.00", "these 8 hours belong"), ("4.50", "these 4.5 hours belong"),
+                             ("10.00", "these 10 hours belong"), ("1.00", "this 1 hour belongs")):
+            with self.subTest(hours=hours):
+                ticket["hours"] = hours
+                card = _card(0, reconcile(records)[0], ticket, {}, None, "test-token", records["change_orders"])
+                self.assertIn("Cited change request · CO-001", card)
+                self.assertIn("Relocate reception desk outlets", card)
+                self.assertIn("TT-018 cites CO-001, which is approved, but the ticket does not describe the work.", card)
+                self.assertIn(f"Check that {which} to CO-001 before billing.", card)
+                self.assertIn("change_orders.csv · line 2", card)
+                self.assertNotIn("no matching change request", card.lower())

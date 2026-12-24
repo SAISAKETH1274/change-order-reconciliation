@@ -26,6 +26,7 @@ REASONS = {
     "email_requests_matching_work": "An email requests work that likely matches this ticket.",
 }
 NO_EVIDENCE = "The rules found no matching change request and no other evidence. Check whether this was extra work."
+UNVERIFIED = "The ticket cites a change request but does not describe the work."
 MATCH_BASES = {
     "ticket_id": "The email references this ticket ID.",
     "job_date_location_and_work": "Job, timing, location, and work description line up.",
@@ -112,9 +113,22 @@ def _replacement_note(ticket, cited, order):
     )
 
 
+def _live_state(order):
+    return {"submitted": "is still pending", "draft": "is still a draft"}.get(order["status"], "is approved")
+
+
 def _cited_for(ticket, order):
-    state = {"submitted": "is still pending", "draft": "is still a draft"}.get(order["status"], "is approved")
-    return f"{ticket['ticket_id']} cites {order['change_order_id']}, which {state} for “{order['title']}”."
+    return f"{ticket['ticket_id']} cites {order['change_order_id']}, which {_live_state(order)} for “{order['title']}”."
+
+
+def _unverified_note(ticket, order):
+    hours = ticket["hours"].rstrip("0").rstrip(".")
+    which = "this 1 hour belongs" if hours == "1" else f"these {hours} hours belong"
+    number = order["change_order_id"]
+    return (
+        f"{ticket['ticket_id']} cites {number}, which {_live_state(order)}, but the ticket does not describe the work. "
+        f"Check that {which} to {number} before billing."
+    )
 
 
 def _suggested_requests(flag, ticket, orders):
@@ -136,7 +150,9 @@ def _suggested_requests(flag, ticket, orders):
 def _card(index, flag, ticket, emails, status, token, orders=()):
     # A report from a newer matcher can hold reasons this screen has no wording for.
     reasons = [REASONS.get(reason, reason.replace("_", " ").capitalize()) for reason in flag["reasons"]]
-    reasons = "".join(f"<li>{escape(reason)}</li>" for reason in reasons or [NO_EVIDENCE])
+    unverified_rows = flag.get("unverified_change_requests", [])
+    fallback = UNVERIFIED if unverified_rows else NO_EVIDENCE
+    reasons = "".join(f"<li>{escape(reason)}</li>" for reason in reasons or [fallback])
     dismiss = "Dismiss flag" if flag["flag"] else "Dismiss ticket"
     reference = ticket["change_order_id"]
     ticket_reference = f"<p>Referenced change request {escape(reference)}</p>" if reference else ""
@@ -147,10 +163,20 @@ def _card(index, flag, ticket, emails, status, token, orders=()):
     by_id = {order["change_order_id"]: order for order in orders if order["job_id"] == flag["job_id"]}
     conflicts = [by_id[row["change_order_id"]] for row in flag.get("conflicting_change_requests", [])]
     missing_request = ""
-    if not matches and not conflicts:
+    if not matches and not conflicts and not unverified_rows:
         missing_request = "<p>No matching change request found in the imported log.</p>"
     # Repeat the crew's words next to the cited request so the two can be compared.
     work = f"<p><strong>{escape(ticket['description'])}</strong></p>" if conflicts else ""
+    for order in (by_id[row["change_order_id"]] for row in unverified_rows):
+        evidence.append(f"""
+            <section>
+              <h3>Cited change request · {escape(order["change_order_id"])}</h3>
+              <p><strong>{escape(order["title"])}</strong></p>
+              <p>{escape(order["status"].capitalize())}</p>
+              <p>{escape(_unverified_note(ticket, order))}</p>
+              <p class="meta">{_source(order)}</p>
+            </section>
+        """)
     suggestions = _suggested_requests(flag, ticket, orders)
     for order in conflicts:
         note = (
