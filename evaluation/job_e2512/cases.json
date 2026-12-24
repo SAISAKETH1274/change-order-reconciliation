@@ -5,8 +5,28 @@
       "TT-201"
     ],
     "question": "CO-201 is approved but covers lobby light fixtures. What should happen to a ticket for server room circuits that cites it?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-201": {
+        "flag": true,
+        "needs_review": false,
+        "reasons": [
+          "cited_change_request_covers_different_work"
+        ],
+        "matching_email_ids": [],
+        "cited_change_order_ids": [
+          "CO-201"
+        ],
+        "matching_change_order_ids": []
+      }
+    },
+    "rationale": "The conflict is the evidence. Lobby fixture replacement and new server-room circuits are different work. The note leaves room for a data-entry error.",
+    "expected_warning": {
+      "scored_separately": true,
+      "ticket_ids": [
+        "TT-201"
+      ],
+      "text": "TT-201 cites CO-201, which is approved for “Replace lobby light fixtures”. The ticket describes different work. Check the change-order number before billing these hours."
+    }
   },
   {
     "case": "same-work-in-different-words",
