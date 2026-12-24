@@ -35,6 +35,8 @@ A rejected or void change order does not clear a ticket. If every matching chang
 
 A cited change order does not clear a ticket when both the kind of work and the place clearly differ. The ticket is flagged with `cited_change_request_covers_different_work`, and the cited request is listed under `conflicting_change_requests`. Both texts must name a known kind of work and a known place. Missing detail, unfamiliar wording, or a difference in only one of the two does not count as a conflict, so some wrong references still clear. The room that a feed or circuit comes from is not treated as the place of work.
 
+A cited change order also does not clear a ticket whose note names no work, such as “Continued work from yesterday.” That ticket has `needs_review` set to true and no flag, and the request is listed under `unverified_change_requests`. A note with any word the rule does not recognize is not treated as vague.
+
 A ticket with no flag, no matching change order, and no “per base scope” crew note has `needs_review` set to true. The rules found nothing either way, so a person should check it. Its `flag` stays false and its `reasons` stay empty.
 
 The rules use explicit IDs within the same job when available. For contextual email matches, the first version recognizes moves involving a small set of electrical items and locations. It requires a request phrase and a ticket dated within three days of the email, including the same day. It treats “floor box” and “floor outlet” as the same item. If several tickets fit the same email, the report includes all candidate ticket IDs so a reviewer can check the link. Change-order titles can match by location and work because the current log has no date column.

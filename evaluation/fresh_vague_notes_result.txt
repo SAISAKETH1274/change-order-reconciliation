@@ -1,0 +1,14 @@
+ok    expected True, got True: Same as Monday | Install additional conduit for east entrance access control
+ok    expected True, got True: Finished up | Install additional conduit for east entrance access control
+ok    expected True, got True: Cont'd from Tues | Install additional conduit for east entrance access control
+ok    expected True, got True: Worked on CO-1 all day | Install additional conduit for east entrance access control
+ok    expected True, got True: Second floor, all day | Install additional conduit for east entrance access control
+ok    expected True, got True: Continued at east door | Install additional conduit for east entrance access control
+WRONG expected True, got False: Worked with Mike | Install additional conduit for east entrance access control
+ok    expected False, got False: Terminated readers | Install additional conduit for east entrance access control
+ok    expected False, got False: Continued pulling MC | Install additional conduit for east entrance access control
+ok    expected False, got False: Finished trim-out | Install additional conduit for east entrance access control
+ok    expected False, got False: Worked on maglocks | Install additional conduit for east entrance access control
+ok    expected False, got False: Punch list from yesterday | Install additional conduit for east entrance access control
+
+Correct: 11 of 12

@@ -85,6 +85,24 @@ def _clearly_different_work(description, title):
     return all(ours and theirs and not ours & theirs for ours, theirs in pairs)
 
 
+# Words that say when, where, or how long, without saying what was done.
+FILLER = re.compile(
+    r"\b(?:continu(?:e|ed|ing)|cont(?:'?d)?|work(?:ed|ing)?|finish(?:ed|ing)?|complet(?:e|ed)|started|wrapped|up"
+    r"|same|as|from|the|a|an|of|on|in|at|to|and|all|more|still|this|that|it|per|here"
+    r"|yesterday|today|before|previous|last|week|days?|hours?|job|site|task|ticket|foreman|crew"
+    r"|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?"
+    r"|(?:first|second|third|fourth|1st|2nd|3rd|4th) floor)\b"
+)
+
+
+def _names_no_work(description, reference):
+    """Return true only when nothing is left after filler, so an unfamiliar word never counts as vague."""
+    text = " ".join(description.lower().replace("\u2019", "'").split()).replace(reference.lower(), " ")
+    text = DIRECTIONAL_PLACE.sub(" ", text)
+    text = re.sub(rf"\b(?:{'|'.join(PLACES.values())})\b", " ", text)
+    return re.search(r"\w", FILLER.sub(" ", text)) is None
+
+
 def _crew_reports_extra_work(description):
     text = " ".join(description.lower().replace("\u2019", "'").split())
     if EXTRA.search(text):
@@ -161,16 +179,22 @@ def reconcile(records):
             if reference is not None and order["status"] not in INACTIVE_STATUSES
             and _clearly_different_work(ticket["description"], order["title"])
         ]
-        matches = [order for order in matches if order not in conflicts]
+        # The number may be right, but a note that names no work gives nothing to check it against.
+        unverified = [
+            order for order in matches
+            if reference is not None and order["status"] not in INACTIVE_STATUSES
+            and _names_no_work(ticket["description"], reference)
+        ]
+        matches = [order for order in matches if order not in conflicts and order not in unverified]
 
         reasons = []
         if conflicts:
             reasons.append("cited_change_request_covers_different_work")
-        elif reference is not None and not matches:
+        elif reference is not None and not matches and not unverified:
             reasons.append("referenced_change_request_missing")
         # A rejected or void request does not cover the work, but any other match does.
         statuses = {order["status"] for order in matches}
-        if statuses.issubset(INACTIVE_STATUSES):
+        if statuses.issubset(INACTIVE_STATUSES) and not unverified:
             reasons.extend(f"change_request_{status}" for status in INACTIVE_STATUSES if status in statuses)
             if _crew_reports_extra_work(ticket["description"]):
                 reasons.append("crew_reported_extra_work")
@@ -183,7 +207,9 @@ def reconcile(records):
             "flag": bool(reasons),
             "reasons": reasons,
             # Nothing was found either way, which differs from a ticket the rules could clear.
-            "needs_review": not reasons and not matches and not BASE_SCOPE.search(ticket["description"].lower()),
+            "needs_review": bool(unverified) or (
+                not reasons and not matches and not BASE_SCOPE.search(ticket["description"].lower())
+            ),
             "email_matches": emails,
             "change_request_matches": [
                 {
@@ -200,6 +226,14 @@ def reconcile(records):
                     "source": order["source"],
                 }
                 for order in conflicts
+            ],
+            "unverified_change_requests": [
+                {
+                    "change_order_id": order["change_order_id"],
+                    "status": order["status"],
+                    "source": order["source"],
+                }
+                for order in unverified
             ],
         })
     return decisions

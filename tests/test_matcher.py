@@ -131,7 +131,6 @@ class MatcherTests(unittest.TestCase):
             ("Installed two dedicated circuits", lights, False),
             ("Replaced lights in server room", lights, False),
             ("Added outlet in lobby", lights, False),
-            ("Continued work from yesterday", lights, False),
             ("Ran feed from electrical room panel for new cans", lights, False),
             ("Ran circuit from electrical room to server room", lights, True),
             ("Removed outlets from break room", lights, True),
@@ -148,6 +147,31 @@ class MatcherTests(unittest.TestCase):
                 listed, other = (conflicting, matched) if conflict else (matched, conflicting)
                 self.assertEqual([row["change_order_id"] for row in listed], ["CO-001"])
                 self.assertEqual(other, [])
+
+    def test_cited_request_needs_review_when_note_names_no_work(self):
+        ticket = self.records["time_tickets"][3]
+        order = self.records["change_orders"][0]
+        ticket["change_order_id"] = order["change_order_id"]
+        for description, status, vague in (
+            ("Continued work from yesterday", "approved", True),
+            ("Worked on CO-001 on second floor", "submitted", True),
+            ("Continued pulling MC", "approved", False),
+            ("Finished per base scope", "approved", False),
+            ("Extra work", "approved", False),
+        ):
+            with self.subTest(description=description):
+                ticket["description"] = description
+                order["status"] = status
+                decision = reconcile(self.records)[3]
+                self.assertFalse(decision["flag"])
+                self.assertEqual(decision["needs_review"], vague)
+                self.assertEqual(len(decision["unverified_change_requests"]), int(vague))
+                self.assertEqual(len(decision["change_request_matches"]), int(not vague))
+        ticket["description"] = "Continued work from yesterday"
+        order["status"] = "rejected"
+        decision = reconcile(self.records)[3]
+        self.assertEqual(decision["reasons"], ["change_request_rejected"])
+        self.assertFalse(decision["needs_review"])
 
     def test_context_match_exposes_ambiguity_and_excludes_other_jobs(self):
         floor_move = self.records["time_tickets"][2]
