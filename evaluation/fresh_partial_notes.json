@@ -1,0 +1,130 @@
+[
+  {
+    "description": "Swapped lobby lights and added a receptacle at reception",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "receptacle",
+    "rationale": "The receptacle is separate work."
+  },
+  {
+    "description": "Changed lobby fixtures. Also ran a new circuit to the server room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "circuit",
+    "rationale": "The circuit is separate work in another room."
+  },
+  {
+    "description": "Replaced lobby lighting, plus mounted two cameras at front entrance",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "cameras",
+    "rationale": "The cameras are separate work."
+  },
+  {
+    "description": "Ran pipe for east door badge readers and added data drops by the window",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "data drops",
+    "rationale": "The data drops are separate work."
+  },
+  {
+    "description": "Finished lobby lights then hooked up an EV charger",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "charger",
+    "rationale": "The charger is separate work, in words the matcher may not know."
+  },
+  {
+    "description": "Swapped lobby lights & put in a floor box",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "floor box",
+    "rationale": "The floor box is separate work."
+  },
+  {
+    "description": "Installed readers at east entrance, moved two outlets while we were there",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "outlets",
+    "rationale": "The outlet move is separate work."
+  },
+  {
+    "description": "Swapped lobby lights, patched the fixture openings, and hauled off the old fixtures",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "These steps can be part of the replacement."
+  },
+  {
+    "description": "Swapped lobby lights and reused the existing circuit",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Nothing was added."
+  },
+  {
+    "description": "Swapped lobby lights, turned off the panel and locked it out",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "This is a safety step for the replacement."
+  },
+  {
+    "description": "Hung readers at east door and added an outlet to power them",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "The outlet serves the readers."
+  },
+  {
+    "description": "Replaced lobby lights and added new dimmers",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Dimmers are lighting work."
+  },
+  {
+    "description": "Swapped lobby lights, ran a new circuit to feed the fixtures",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "The circuit serves the lights."
+  },
+  {
+    "description": "Swapped lobby lights, extra work per CO-1",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Extra work here means the cited request itself."
+  },
+  {
+    "description": "Swapped lobby lights and did some extra work",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "review",
+    "expected_partial_match": true,
+    "expected_uncovered_work": null,
+    "rationale": "The manager should ask, but the note does not name a task."
+  },
+  {
+    "description": "Swapped lobby lights plus some other stuff",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "review",
+    "expected_partial_match": true,
+    "expected_uncovered_work": null,
+    "rationale": "The manager should ask, but the note does not name a task."
+  }
+]
