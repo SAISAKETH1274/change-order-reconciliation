@@ -34,8 +34,21 @@
       "TT-202"
     ],
     "question": "The ticket and CO-202 describe the same work with almost no shared words. Should it stay clear?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-202": {
+        "flag": false,
+        "needs_review": false,
+        "reasons": [],
+        "matching_email_ids": [],
+        "cited_change_order_ids": [
+          "CO-202"
+        ],
+        "matching_change_order_ids": [
+          "CO-202"
+        ]
+      }
+    },
+    "rationale": "Pipe fits conduit, badge readers fit access control, and the east door fits the east entrance. These details support the match independently of the ID. Low word overlap alone is not a conflict."
   },
   {
     "case": "wrong-number-right-request-exists",
