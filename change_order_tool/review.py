@@ -374,7 +374,7 @@ def review_server(report, database, port):
                 for index, flag in enumerate(queue)
             ]
             if unresolved:
-                cards.insert(len(flagged), '<h2 class="group">No evidence either way</h2>')
+                cards.insert(len(flagged), '<h2 class="group">Not enough information to decide</h2>')
             pending = len(queue) - len(statuses)
             page = f"""<!doctype html>
             <html lang="en"><head><meta charset="utf-8">

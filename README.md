@@ -53,7 +53,7 @@ Crew notes can supply evidence on their own when they include phrases such as �
       --reconcile --output out/reconciliation.json
     python3 -m change_order_tool.review out/reconciliation.json
 
-Open [the review queue](http://127.0.0.1:8000) while the server is running. Each flagged ticket shows the reason for review and where to find the source records. Tickets with `needs_review` set appear after the flagged ones, under “No evidence either way.” Choose **Confirm possible extra work** to mark the ticket for follow-up, or **Dismiss flag** to close it. The second button reads **Dismiss ticket** when there is no flag. Either decision can be changed from the same card.
+Open [the review queue](http://127.0.0.1:8000) while the server is running. Each flagged ticket shows the reason for review and where to find the source records. Tickets with `needs_review` set appear after the flagged ones, under “Not enough information to decide.” Choose **Confirm possible extra work** to mark the ticket for follow-up, or **Dismiss flag** to close it. The second button reads **Dismiss ticket** when there is no flag. Either decision can be changed from the same card.
 
 When a flagged ticket matches a rejected or void request, the card shows the request ID, status, and source row. When a cited request appears to cover different work, the card shows its title, status, and source row next to the crew’s description. If another live request on the job shares both the kind of work and the place, the card shows it separately as a possible match to verify.
 

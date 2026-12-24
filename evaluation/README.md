@@ -13,11 +13,13 @@ Job E-2511 has eight time tickets. We agreed on every label and committed them (
 
 The crew-note fix changed only TT-103. It moved from “No evidence either way” to possible extra work. The card-note change did not touch the matcher.
 
+The queue heading “No evidence either way” was later renamed “Not enough information to decide.” The results above, the scorer, and the saved result files keep the original name.
+
 ## Where the crew-note rule still struggles
 
 The rule needs both an outside request and a specific addition or change to the work. We wrote 12 more notes before running it and have not tuned it to them. It got 6 of 12 right.
 
-- It missed 4 of 6 notes that describe extra work, such as “Swapped dimmers for smart switches per GC.” With no change order or email, these tickets go to “No evidence either way.”
+- It missed 4 of 6 notes that describe extra work, such as “Swapped dimmers for smart switches per GC.” With no change order or email, these tickets go to “Not enough information to decide.”
 - It wrongly flagged 2 of 6 routine notes, such as “Installed new panel per drawings. GC asked for access to the room.”
 
 ## Limits

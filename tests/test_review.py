@@ -63,7 +63,7 @@ class ReviewTests(unittest.TestCase):
                     server.shutdown()
         self.assertEqual(response.status, 200)
         self.assertIn("3 to review", page)
-        positions = [page.index(text) for text in ("Ticket TT-020", "Ticket TT-022", "No evidence either way", "Ticket TT-018")]
+        positions = [page.index(text) for text in ("Ticket TT-020", "Ticket TT-022", "Not enough information to decide", "Ticket TT-018")]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("Ticket TT-021", page)
         self.assertEqual(page.count("Dismiss flag"), 2)
