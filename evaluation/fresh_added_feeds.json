@@ -1,0 +1,83 @@
+[
+  {
+    "description": "Swapped lobby lights and ran new feed from electrical room panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "feed",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1.",
+    "rationale": "The feed is the added work. The panel is where it starts."
+  },
+  {
+    "description": "Swapped lobby lights and ran a new feed from the existing panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "feed",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1.",
+    "rationale": "The feed is the added work. The existing panel is where it starts."
+  },
+  {
+    "description": "Swapped lobby lights and installed a new panel to serve the lobby fixtures",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "panel",
+    "expected_card": "The ticket also describes installing a new panel. Check whether that work was covered by CO-1.",
+    "rationale": "A new panel goes beyond replacing fixtures, even though it serves them."
+  },
+  {
+    "description": "Swapped lobby lights, pulled new feeder out of server room panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "feeder",
+    "expected_card": "The ticket also describes running a new feeder. Check whether that work was covered by CO-1.",
+    "rationale": "The feeder is the added work."
+  },
+  {
+    "description": "Swapped lobby lights and ran feed to a new panel in the electrical room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "feed",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1.",
+    "rationale": "The feed is named first. The new panel is also worth checking, but one question is enough to raise it."
+  },
+  {
+    "description": "Swapped lobby lights and added outlet from existing panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "outlet",
+    "expected_card": "The ticket also describes an added outlet that CO-1 does not mention.",
+    "rationale": "The outlet is the added work."
+  },
+  {
+    "description": "Swapped lobby lights and tied into existing panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "expected_card": null,
+    "rationale": "This connects the replacement to what is there."
+  },
+  {
+    "description": "Swapped lobby lights and reconnected the existing feed",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "expected_card": null,
+    "rationale": "Nothing was added."
+  },
+  {
+    "description": "Swapped lobby lights and ran new feed to the fixtures",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "expected_card": null,
+    "rationale": "The feed serves the replaced lights, like the earlier circuit check."
+  }
+]
