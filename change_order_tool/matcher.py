@@ -51,12 +51,41 @@ PLACES = {
 }
 DIRECTIONAL_PLACE = re.compile(r"\b(north|south|east|west)(?: side)? (entrance|entry|door|corridor|hallway)\b")
 
-# "Ran a circuit from the server room" names where the supply starts, not where the work happens.
-# "Removed outlets from the break room" has no supply word, so that room still counts.
-FEED_SOURCE = re.compile(
-    r"(\b(?:fed|feeds?|feeders?|power|circuits?|home ?runs?)\b[^.;]*?)"
-    rf"\bfrom (?:the )?(?:{'|'.join(PLACES.values())})\b"
+_ANY_PLACE = (
+    rf"(?:{'|'.join(PLACES.values())}"
+    r"|(?:north|south|east|west)(?: side)? (?:entrance|entry|door|corridor|hallway))"
 )
+SUPPLY = re.compile(r"\b(?:fed|feeds?|feeders?|power|circuits?|home ?runs?|tapped|tied)\b")
+SUPPLY_ACTION = re.compile(r"\b(?:fed|ran|brought|tapped|tied)\b")
+REMOVAL = re.compile(r"\b(?:removed|took out|demoed|demolished|disconnected)\b")
+TAP = re.compile(r"\b(?:tapped|tied)\b")
+HOMERUN = re.compile(r"\bhome ?runs?\b")
+ROOM_REFERENCE = re.compile(rf"\b(from|out of|off of|off|into|to) (?:the )?{_ANY_PLACE}\b(?P<panel> panels?\b)?")
+
+
+def _without_feed_sources(text):
+    """Drop rooms that only say where power comes from, so they are not read as the place of work."""
+    kept = []
+    for sentence in re.split(r"[.;]", text):
+        homerun = HOMERUN.search(sentence)
+        # "Homerun to the panel" ends at the source, unless the note says it starts at a panel.
+        starts_at_panel = any(m[1] == "from" and m["panel"] for m in ROOM_REFERENCE.finditer(sentence))
+        reversed_run = homerun and not starts_at_panel
+
+        def drop_source(match):
+            before = sentence[:match.start()]
+            removal = max((m.end() for m in REMOVAL.finditer(before)), default=None)
+            # "Removed breakers from the electrical room panel" is work in that room.
+            if removal is not None and not SUPPLY_ACTION.search(before, removal):
+                return match.group()
+            if match[1] in ("to", "into"):
+                source = TAP.search(before) or (reversed_run and homerun.end() <= match.start())
+            else:
+                source = not reversed_run and (match["panel"] or SUPPLY.search(before))
+            return " " if source else match.group()
+
+        kept.append(ROOM_REFERENCE.sub(drop_source, sentence))
+    return ". ".join(kept)
 
 
 def _named(patterns, text):
@@ -71,7 +100,7 @@ def _named(patterns, text):
 
 
 def _places(text):
-    text = FEED_SOURCE.sub(r"\1", text)
+    text = _without_feed_sources(text)
     found = _named(PLACES, text)
     for direction, place in DIRECTIONAL_PLACE.findall(text):
         found.add(f"{direction} {'corridor' if place in ('corridor', 'hallway') else 'entrance'}")

@@ -1,0 +1,16 @@
+ok    expected False, got False: Tapped off the server room panel for new pendants | Replace lobby light fixtures
+ok    expected False, got False: Tied new sconces into electrical room panel | Replace lobby light fixtures
+ok    expected False, got False: Pulled power off IT room panel for new pendants | Replace lobby light fixtures
+ok    expected False, got False: From electrical room panel, fed new sconces | Replace lobby light fixtures
+ok    expected False, got False: Ran homeruns to electrical room for new pendants | Replace lobby light fixtures
+ok    expected False, got False: New pendants are on a circuit out of the electrical room | Replace lobby light fixtures
+ok    expected True (both), got True: Replaced server room panel | Replace lobby light fixtures
+ok    expected True (both), got True: Took out receptacles from conference room | Replace lobby light fixtures
+ok    expected True (both), got True: Removed breakers from electrical room panel | Replace lobby light fixtures
+ok    expected True (both), got True: Ran power from server room panel to break room receptacles | Replace lobby light fixtures
+ok    expected True (both), got True: Homerun to electrical room panel from new roof receptacles | Replace lobby light fixtures
+ok    expected True (both), got True: Installed two circuits out of the electrical room to server room | Replace lobby light fixtures
+ok    expected True (both), got True: Relocated receptacles from break room to conference room | Replace lobby light fixtures
+ok    expected True (both), got True: Added receptacles in conference room off the existing circuit | Replace lobby light fixtures
+
+Correct: 14 of 14

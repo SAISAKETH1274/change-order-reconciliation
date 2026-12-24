@@ -55,6 +55,12 @@ The matcher now ignores a place that follows “from” in a note about a feed, 
 
 We wrote nine new pairs and their desired outcomes (`b824259`) before the fix. It got 7 right. All four real mismatches still flag, including “Removed outlets from break room,” where “from” names the work location. Two notes are still wrongly flagged because they name the source another way: “Fed new pendants out of the server room panel” and “Homerun back to electrical room panel for new sconces.”
 
+### Work-location fix
+
+The matcher now also recognizes “out of,” “off,” “tied into,” and homeruns, which end at the source. Work on the panel itself, or removing something from a room, still counts that room as the place of work. Both notes above now clear, which moves that set to 9 of 9. Every decision in both jobs stayed the same.
+
+We wrote 14 new pairs and their desired outcomes (`9f86947`) before the fix. The old rule got 9 right and the new one got all 14. The notes use common phrasing, so other ways of naming a source may still be misread.
+
 ### Vague-note rule
 
 A cited ticket goes to review when its note names no work. The rule checks that every word is filler, a place, or the cited number, so an unfamiliar word keeps the ticket clear. It changed TT-205 and no other ticket in either job.
@@ -69,6 +75,7 @@ We wrote 16 notes and their desired outcomes (`a5c5d43`) before the rule existed
 
 - It missed two of seven notes with separate work. It does not know “EV charger,” and it knows “card readers” and “badge readers” but not “readers” alone.
 - All seven notes that should clear did. One was luck: “Hung readers at east door and added an outlet to power them” cleared because “readers” was not recognized, not because the outlet serves the readers.
+- It can mistake a source panel for added work. “Swapped lobby lights and ran new feed from electrical room panel” is flagged, and the card would wrongly describe an added panel.
 - Work of the same kind as the request is not separated, so an outlet added on a circuits request would clear.
 
 All five labels now match, but every rule was written with these five tickets in view. The fresh checks are the better guide to how the rules handle new wording.
@@ -88,6 +95,7 @@ All five labels now match, but every rule was written with these five tickets in
     python3 evaluation/cited_conflicts.py
     python3 evaluation/cited_conflicts.py evaluation/fresh_feed_sources.json
     python3 evaluation/cited_conflicts.py evaluation/fresh_vague_notes.json
+    python3 evaluation/cited_conflicts.py evaluation/fresh_work_locations.json
     python3 evaluation/partial_coverage.py
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.

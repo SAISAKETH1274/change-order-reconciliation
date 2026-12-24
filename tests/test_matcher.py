@@ -134,6 +134,10 @@ class MatcherTests(unittest.TestCase):
             ("Ran feed from electrical room panel for new cans", lights, False),
             ("Ran circuit from electrical room to server room", lights, True),
             ("Removed outlets from break room", lights, True),
+            ("Fed new pendants out of the server room panel", lights, False),
+            ("Homerun back to electrical room panel for new sconces", lights, False),
+            ("Removed breakers from electrical room panel", lights, True),
+            ("Homerun from server room panel to break room receptacles", lights, True),
         ):
             with self.subTest(description=description):
                 ticket["description"] = description
