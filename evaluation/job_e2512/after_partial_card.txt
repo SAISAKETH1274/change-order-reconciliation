@@ -1,0 +1,25 @@
+TT-201 ok
+TT-202 ok
+TT-203 ok
+TT-204 ok
+TT-205 ok
+
+Tickets fully matching labels: 5 of 5
+Extra work not flagged: 0 of 3 []
+Routine work flagged: 0 of 2 []
+No evidence either way: 1 ['TT-205']
+Tickets in the queue: 4, expected 4
+
+Scored separately:
+Flags raised: 3 of 3
+Flags with the agreed reason: 3 of 3
+Routed to review: 1 of 1
+Confirmed match TT-202: expected ['CO-202'], got ['CO-202'] ok
+Partial match TT-204: expected ['CO-201'], got ['CO-201'] ok
+Suggestion TT-203: expected ['CO-202'], got ['CO-202'] ok
+
+Card notes, scored separately:
+TT-201 shown
+TT-203 shown
+TT-204 shown
+TT-205 shown

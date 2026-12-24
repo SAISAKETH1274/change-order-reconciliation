@@ -33,16 +33,16 @@ The rule needs both an outside request and a specific addition or change to the 
 
 Job E-2512 has five tickets that cite approved change orders. It targets one known gap, so its scores are not an overall accuracy figure. The labels were committed (`d5c4bec`) before the first run.
 
-| Measure | First run | Conflict rule | Cited request on card | Possible match on card | Vague-note rule | Vague-note card |
-| --- | --- | --- | --- | --- | --- | --- |
-| Tickets fully matching labels | 1 of 5 | 3 of 5 | 3 of 5 | 3 of 5 | 4 of 5 | 4 of 5 |
-| Flags raised | 0 of 3 | 2 of 3 | 2 of 3 | 2 of 3 | 2 of 3 | 2 of 3 |
-| Routed to review | 0 of 1 | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 1 of 1 |
-| Suggestions shown | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |
-| Card notes shown | 0 of 4 | 0 of 4 | 1 of 4 | 2 of 4 | 2 of 4 | 3 of 4 |
-| Tickets in the queue, 4 expected | 0 | 2 | 2 | 2 | 3 | 3 |
+| Measure | First run | Conflict rule | Cited request on card | Possible match on card | Vague-note rule | Vague-note card | Partial-coverage rule | Partial-coverage card |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tickets fully matching labels | 1 of 5 | 3 of 5 | 3 of 5 | 3 of 5 | 4 of 5 | 4 of 5 | 5 of 5 | 5 of 5 |
+| Flags raised | 0 of 3 | 2 of 3 | 2 of 3 | 2 of 3 | 2 of 3 | 2 of 3 | 3 of 3 | 3 of 3 |
+| Routed to review | 0 of 1 | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |
+| Suggestions shown | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |
+| Card notes shown | 0 of 4 | 0 of 4 | 1 of 4 | 2 of 4 | 2 of 4 | 3 of 4 | 3 of 4 | 4 of 4 |
+| Tickets in the queue, 4 expected | 0 | 2 | 2 | 2 | 3 | 3 | 4 | 4 |
 
-The rule flags a cited request only when the kind of work and the place both clearly differ. It changed TT-201 and TT-203 and no other ticket in either job. TT-204 is still missed.
+The rule flags a cited request only when the kind of work and the place both clearly differ. It changed TT-201 and TT-203 and no other ticket in either job.
 
 We wrote 12 fresh pairs and their desired outcomes (`45139f4`) before the rule existed. It got 6 right.
 
@@ -61,6 +61,18 @@ A cited ticket goes to review when its note names no work. The rule checks that 
 
 We wrote 12 notes and their desired outcomes (`b8b9fc8`) before the rule existed. It got 11 right. It cleared “Worked with Mike” because it does not know that “Mike” is a person. All five notes that name work stayed clear. These notes are short and simple, so real crew notes may do worse.
 
+### Partial-coverage rule
+
+A ticket is flagged when one part of its note fits the cited request and a separate part adds a different kind of work. If the note mentions extra work without naming it, the ticket goes to review without a flag. The rule changed TT-204 and no other ticket in either job.
+
+We wrote 16 notes and their desired outcomes (`a5c5d43`) before the rule existed. It got 14 right.
+
+- It missed two of seven notes with separate work. It does not know “EV charger,” and it knows “card readers” and “badge readers” but not “readers” alone.
+- All seven notes that should clear did. One was luck: “Hung readers at east door and added an outlet to power them” cleared because “readers” was not recognized, not because the outlet serves the readers.
+- Work of the same kind as the request is not separated, so an outlet added on a circuits request would clear.
+
+All five labels now match, but every rule was written with these five tickets in view. The fresh checks are the better guide to how the rules handle new wording.
+
 ## Questions for the subcontractor walkthrough
 
 - Can you decide on each ticket from what is on the card? What would you still look up?
@@ -76,5 +88,6 @@ We wrote 12 notes and their desired outcomes (`b8b9fc8`) before the rule existed
     python3 evaluation/cited_conflicts.py
     python3 evaluation/cited_conflicts.py evaluation/fresh_feed_sources.json
     python3 evaluation/cited_conflicts.py evaluation/fresh_vague_notes.json
+    python3 evaluation/partial_coverage.py
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.

@@ -175,3 +175,29 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn(f"Check that {which} to CO-001 before billing.", card)
                 self.assertIn("change_orders.csv · line 2", card)
                 self.assertNotIn("no matching change request", card.lower())
+
+    def test_partial_match_asks_about_the_uncovered_work_and_its_hours(self):
+        records = import_records(EXAMPLES / "change_orders.csv", EXAMPLES / "time_tickets.csv")
+        records["change_orders"][0]["title"] = "Replace lobby light fixtures"
+        ticket = records["time_tickets"][0]
+        for description, hours, expected in (
+            ("Swapped lobby lights, also added outlet at reception", "7.00",
+             "an added outlet that CO-001 does not mention. Check whether the outlet was approved, "
+             "and how many of the 7 hours belong to it, before billing."),
+            ("Swapped lobby lights and moved two outlets", "1.00",
+             "moved outlets that CO-001 does not mention. Check whether the outlets were approved, "
+             "and how much of the 1 hour belongs to them, before billing."),
+            ("Swapped lobby lights, added a receptacle, and mounted cameras", "7.00",
+             "an added receptacle and added cameras that CO-001 does not mention. Check whether that work was approved, "
+             "and how many of the 7 hours belong to it, before billing."),
+            ("Swapped lobby lights and did some extra work", "7.00",
+             "also mentions other work without describing it. Ask what it was, "
+             "and how many of the 7 hours belong to it, before billing."),
+        ):
+            with self.subTest(description=description):
+                ticket.update(description=description, hours=hours)
+                card = _card(0, reconcile(records)[0], ticket, {}, None, "test-token", records["change_orders"])
+                self.assertIn("Partial match · CO-001", card)
+                self.assertIn("change_orders.csv · line 2", card)
+                self.assertIn(expected, card)
+                self.assertNotIn("no matching change request", card.lower())

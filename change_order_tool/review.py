@@ -22,11 +22,13 @@ REASONS = {
     "change_request_void": "A matching change request is marked void.",
     "cited_change_request_covers_different_work":
         "The cited change request is in the log but appears to cover different work.",
+    "work_not_covered_by_cited_change_request": "The cited change request appears to cover only part of this work.",
     "crew_reported_extra_work": "The crew reported possible extra work.",
     "email_requests_matching_work": "An email requests work that likely matches this ticket.",
 }
 NO_EVIDENCE = "The rules found no matching change request and no other evidence. Check whether this was extra work."
 UNVERIFIED = "The ticket cites a change request but does not describe the work."
+UNNAMED = "The ticket mentions work beyond the cited change request but does not describe it."
 MATCH_BASES = {
     "ticket_id": "The email references this ticket ID.",
     "job_date_location_and_work": "Job, timing, location, and work description line up.",
@@ -121,8 +123,42 @@ def _cited_for(ticket, order):
     return f"{ticket['ticket_id']} cites {order['change_order_id']}, which {_live_state(order)} for “{order['title']}”."
 
 
+def _hours(ticket):
+    return ticket["hours"].rstrip("0").rstrip(".")
+
+
+def _partial_note(ticket, order, uncovered):
+    """Ask about the work beyond the request without guessing how the hours split."""
+    hours = _hours(ticket)
+    share = "how much of the 1 hour belongs" if hours == "1" else f"how many of the {hours} hours belong"
+    number = order["change_order_id"]
+    if not uncovered:
+        return (
+            f"{_cited_for(ticket, order)} The ticket also mentions other work without describing it. "
+            f"Ask what it was, and {share} to it, before billing."
+        )
+    pattern = re.compile(rf"\b(?:{'|'.join(WORK_KINDS.values())})\b")
+    # The matcher lists a clause only when it names known work, so each has at least one item.
+    items = [max((match.group() for match in pattern.finditer(clause)), key=len) for clause in uncovered]
+    phrases = []
+    for clause, item in zip(uncovered, items):
+        action = "moved" if re.search(r"\b(?:moved|relocated)\b", clause) else "added"
+        article = "" if item.endswith("s") else "an " if action == "added" else "a "
+        phrases.append(f"{article}{action} {item}")
+    if len(items) > 1:
+        approved, them = "that work was", "it"
+    elif items[0].endswith("s"):
+        approved, them = f"the {items[0]} were", "them"
+    else:
+        approved, them = f"the {items[0]} was", "it"
+    return (
+        f"{_cited_for(ticket, order)} The ticket also describes {' and '.join(phrases)} that {number} does not mention. "
+        f"Check whether {approved} approved, and {share} to {them}, before billing."
+    )
+
+
 def _unverified_note(ticket, order):
-    hours = ticket["hours"].rstrip("0").rstrip(".")
+    hours = _hours(ticket)
     which = "this 1 hour belongs" if hours == "1" else f"these {hours} hours belong"
     number = order["change_order_id"]
     return (
@@ -151,7 +187,8 @@ def _card(index, flag, ticket, emails, status, token, orders=()):
     # A report from a newer matcher can hold reasons this screen has no wording for.
     reasons = [REASONS.get(reason, reason.replace("_", " ").capitalize()) for reason in flag["reasons"]]
     unverified_rows = flag.get("unverified_change_requests", [])
-    fallback = UNVERIFIED if unverified_rows else NO_EVIDENCE
+    partial_rows = flag.get("partial_change_requests", [])
+    fallback = UNVERIFIED if unverified_rows else UNNAMED if partial_rows else NO_EVIDENCE
     reasons = "".join(f"<li>{escape(reason)}</li>" for reason in reasons or [fallback])
     dismiss = "Dismiss flag" if flag["flag"] else "Dismiss ticket"
     reference = ticket["change_order_id"]
@@ -163,10 +200,10 @@ def _card(index, flag, ticket, emails, status, token, orders=()):
     by_id = {order["change_order_id"]: order for order in orders if order["job_id"] == flag["job_id"]}
     conflicts = [by_id[row["change_order_id"]] for row in flag.get("conflicting_change_requests", [])]
     missing_request = ""
-    if not matches and not conflicts and not unverified_rows:
+    if not matches and not conflicts and not unverified_rows and not partial_rows:
         missing_request = "<p>No matching change request found in the imported log.</p>"
     # Repeat the crew's words next to the cited request so the two can be compared.
-    work = f"<p><strong>{escape(ticket['description'])}</strong></p>" if conflicts else ""
+    work = f"<p><strong>{escape(ticket['description'])}</strong></p>" if conflicts or partial_rows else ""
     for order in (by_id[row["change_order_id"]] for row in unverified_rows):
         evidence.append(f"""
             <section>
@@ -174,6 +211,16 @@ def _card(index, flag, ticket, emails, status, token, orders=()):
               <p><strong>{escape(order["title"])}</strong></p>
               <p>{escape(order["status"].capitalize())}</p>
               <p>{escape(_unverified_note(ticket, order))}</p>
+              <p class="meta">{_source(order)}</p>
+            </section>
+        """)
+    for order in (by_id[row["change_order_id"]] for row in partial_rows):
+        evidence.append(f"""
+            <section>
+              <h3>Partial match · {escape(order["change_order_id"])}</h3>
+              <p><strong>{escape(order["title"])}</strong></p>
+              <p>{escape(order["status"].capitalize())}</p>
+              <p>{escape(_partial_note(ticket, order, flag["uncovered_work"]))}</p>
               <p class="meta">{_source(order)}</p>
             </section>
         """)
