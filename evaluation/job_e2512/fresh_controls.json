@@ -1,9 +1,0 @@
-[
-  {
-    "description": "Swapped lobby lights and hauled off old fixtures",
-    "change_order_id": "CO-201",
-    "expected_flag": false,
-    "expected_needs_review": false,
-    "rationale": "Hauling off the old fixtures is part of the replacement, not separate work."
-  }
-]

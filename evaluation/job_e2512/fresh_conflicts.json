@@ -1,0 +1,86 @@
+[
+  {
+    "description": "Mounted cameras over loading dock",
+    "cited_title": "Relocate break room receptacles",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "Different work in a different place."
+  },
+  {
+    "description": "Pulled data drops in conference room",
+    "cited_title": "Upgrade panel in electrical room",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "Different work in a different place."
+  },
+  {
+    "description": "Replaced exhaust fan motor on roof",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "Different work in a different place, with less common wording."
+  },
+  {
+    "description": "Hooked up EV charger in garage",
+    "cited_title": "Install data drops in training room",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "Different work in a different place, with less common wording."
+  },
+  {
+    "description": "Replaced light fixtures in conference room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "location only",
+    "rationale": "Same kind of work in the wrong place. Requiring both conflicts is expected to miss this."
+  },
+  {
+    "description": "Added two outlets in lobby",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "work only",
+    "rationale": "Different work in the right place. Requiring both conflicts is expected to miss this."
+  },
+  {
+    "description": "Swapped lobby lights and hauled off old fixtures",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "Hauling off the old fixtures is part of the replacement, not separate work."
+  },
+  {
+    "description": "Ran pipe for new circuits in server room",
+    "cited_title": "Add dedicated circuits in IT room",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "Same work, different words."
+  },
+  {
+    "description": "Changed out cans by front desk",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "Same work, different words."
+  },
+  {
+    "description": "Terminated readers, east side door",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "Same work, different words."
+  },
+  {
+    "description": "Ran feed from electrical room panel for new cans",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "The feed serves the new lights, although it starts in another room."
+  },
+  {
+    "description": "Worked on second floor",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "Too vague to conflict."
+  }
+]
