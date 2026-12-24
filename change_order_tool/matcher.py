@@ -51,6 +51,13 @@ PLACES = {
 }
 DIRECTIONAL_PLACE = re.compile(r"\b(north|south|east|west)(?: side)? (entrance|entry|door|corridor|hallway)\b")
 
+# "Ran a circuit from the server room" names where the supply starts, not where the work happens.
+# "Removed outlets from the break room" has no supply word, so that room still counts.
+FEED_SOURCE = re.compile(
+    r"(\b(?:fed|feeds?|feeders?|power|circuits?|home ?runs?)\b[^.;]*?)"
+    rf"\bfrom (?:the )?(?:{'|'.join(PLACES.values())})\b"
+)
+
 
 def _named(patterns, text):
     # "Data outlet" is data work, so the longer name must hide the "outlet" inside it.
@@ -64,6 +71,7 @@ def _named(patterns, text):
 
 
 def _places(text):
+    text = FEED_SOURCE.sub(r"\1", text)
     found = _named(PLACES, text)
     for direction, place in DIRECTIONAL_PLACE.findall(text):
         found.add(f"{direction} {'corridor' if place in ('corridor', 'hallway') else 'entrance'}")

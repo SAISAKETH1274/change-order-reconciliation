@@ -132,6 +132,9 @@ class MatcherTests(unittest.TestCase):
             ("Replaced lights in server room", lights, False),
             ("Added outlet in lobby", lights, False),
             ("Continued work from yesterday", lights, False),
+            ("Ran feed from electrical room panel for new cans", lights, False),
+            ("Ran circuit from electrical room to server room", lights, True),
+            ("Removed outlets from break room", lights, True),
         ):
             with self.subTest(description=description):
                 ticket["description"] = description

@@ -47,7 +47,13 @@ The rule flags a cited request only when the kind of work and the place both cle
 We wrote 12 fresh pairs and their desired outcomes (`45139f4`) before the rule existed. It got 6 right.
 
 - It caught 1 of 6 real mismatches. Two misses differ in only one of work or place, which is the known cost of requiring both. The other three name work or places missing from the word lists, such as a loading dock, an exhaust fan, and an EV charger.
-- It left 5 of 6 matching pairs clear. It wrongly flagged “Ran feed from electrical room panel for new cans” against the lobby lights request, because it does not know that “cans” are lights and reads the panel's room as the work location. The room a feed comes from can differ from the place where the work happens. Resolve that before expanding the rule, and never treat an unfamiliar term as a mismatch.
+- It left 5 of 6 matching pairs clear. It wrongly flagged “Ran feed from electrical room panel for new cans” against the lobby lights request, because it does not know that “cans” are lights and reads the panel's room as the work location. The room a feed comes from can differ from the place where the work happens. Never treat an unfamiliar term as a mismatch.
+
+### Feed-source fix
+
+The matcher now ignores a place that follows “from” in a note about a feed, circuit, or other supply. The wrong flag above cleared, which moves that set to 7 of 12. No ticket changed in either job.
+
+We wrote nine new pairs and their desired outcomes (`b824259`) before the fix. It got 7 right. All four real mismatches still flag, including “Removed outlets from break room,” where “from” names the work location. Two notes are still wrongly flagged because they name the source another way: “Fed new pendants out of the server room panel” and “Homerun back to electrical room panel for new sconces.”
 
 ## Questions for the subcontractor walkthrough
 
@@ -62,5 +68,6 @@ We wrote 12 fresh pairs and their desired outcomes (`45139f4`) before the rule e
     python3 evaluation/crew_notes.py
     python3 evaluation/score.py evaluation/job_e2512
     python3 evaluation/cited_conflicts.py
+    python3 evaluation/cited_conflicts.py evaluation/fresh_feed_sources.json
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.

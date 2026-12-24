@@ -1,0 +1,11 @@
+ok    expected False, got False: Pulled feed from electrical room for new cans | Replace lobby light fixtures
+ok    expected False, got False: Brought power over from server room for new pendants | Replace lobby light fixtures
+ok    expected False, got False: Ran circuit from electrical room to front desk sconces | Replace lobby light fixtures
+WRONG expected False, got True: Fed new pendants out of the server room panel | Replace lobby light fixtures
+WRONG expected False, got True: Homerun back to electrical room panel for new sconces | Replace lobby light fixtures
+ok    expected True (both), got True: Ran new circuit from electrical room to server room | Replace lobby light fixtures
+ok    expected True (both), got True: Ran feeder from electrical room panel to roof units | Replace lobby light fixtures
+ok    expected True (both), got True: Removed outlets from break room | Replace lobby light fixtures
+ok    expected True (both), got True: Pulled old data drops from conference room | Upgrade panel in electrical room
+
+Correct: 7 of 9
