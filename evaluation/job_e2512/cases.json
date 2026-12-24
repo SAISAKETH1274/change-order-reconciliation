@@ -133,7 +133,36 @@
       "TT-205"
     ],
     "question": "The note does not describe any work, but the cited request is approved. Should the number be enough?",
-    "expected": null,
-    "rationale": null
+    "expected": {
+      "TT-205": {
+        "flag": false,
+        "needs_review": true,
+        "reasons": [],
+        "matching_email_ids": [],
+        "cited_change_order_ids": [
+          "CO-202"
+        ],
+        "matching_change_order_ids": []
+      }
+    },
+    "rationale": "The approved request is useful evidence, but the note gives the manager no way to connect the hours to it. This applies only when a ticket names no work, not when the matcher fails to recognize the work it names.",
+    "expected_suggestion": {
+      "scored_separately": true,
+      "ticket_ids": [
+        "TT-205"
+      ],
+      "suggested_change_order_ids": []
+    },
+    "expected_warning": {
+      "scored_separately": true,
+      "ticket_ids": [
+        "TT-205"
+      ],
+      "text": "TT-205 cites CO-202, which is approved, but the ticket does not describe the work. Check that these 8 hours belong to CO-202 before billing."
+    },
+    "scoring": {
+      "correctly_routed_to_review": 1,
+      "manager_workload_tickets": 1
+    }
   }
 ]
