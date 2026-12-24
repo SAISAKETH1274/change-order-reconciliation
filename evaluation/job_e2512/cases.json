@@ -1,0 +1,47 @@
+[
+  {
+    "case": "cited-request-covers-different-work",
+    "ticket_ids": [
+      "TT-201"
+    ],
+    "question": "CO-201 is approved but covers lobby light fixtures. What should happen to a ticket for server room circuits that cites it?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "same-work-in-different-words",
+    "ticket_ids": [
+      "TT-202"
+    ],
+    "question": "The ticket and CO-202 describe the same work with almost no shared words. Should it stay clear?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "wrong-number-right-request-exists",
+    "ticket_ids": [
+      "TT-203"
+    ],
+    "question": "The ticket cites CO-201, but CO-202 describes this work. What should the card tell the manager?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "part-of-the-work-is-covered",
+    "ticket_ids": [
+      "TT-204"
+    ],
+    "question": "CO-201 covers the lobby lights but not the reception outlet. Is that enough to stop the ticket from clearing?",
+    "expected": null,
+    "rationale": null
+  },
+  {
+    "case": "vague-ticket-with-valid-number",
+    "ticket_ids": [
+      "TT-205"
+    ],
+    "question": "The note does not describe any work, but the cited request is approved. Should the number be enough?",
+    "expected": null,
+    "rationale": null
+  }
+]

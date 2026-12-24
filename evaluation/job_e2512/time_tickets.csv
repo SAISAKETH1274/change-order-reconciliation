@@ -1,0 +1,6 @@
+job_id,ticket_id,work_date,description,hours,change_order_id
+E-2512,TT-201,2026-12-08,Installed two dedicated circuits in server room,6,CO-201
+E-2512,TT-202,2026-12-08,Ran pipe to the badge readers at east door,5,CO-202
+E-2512,TT-203,2026-12-09,Ran conduit for east entrance card readers,4,CO-201
+E-2512,TT-204,2026-12-09,"Swapped lobby lights, also added outlet at reception",7,CO-201
+E-2512,TT-205,2026-12-10,Continued work from yesterday,8,CO-202
