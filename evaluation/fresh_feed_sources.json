@@ -1,0 +1,11 @@
+[
+  {"description": "Pulled feed from electrical room for new cans", "cited_title": "Replace lobby light fixtures", "expected_flag": false, "conflicting": null, "rationale": "The feed starts in the electrical room. No work location is given."},
+  {"description": "Brought power over from server room for new pendants", "cited_title": "Replace lobby light fixtures", "expected_flag": false, "conflicting": null, "rationale": "The server room is the source of the power, not the work location."},
+  {"description": "Ran circuit from electrical room to front desk sconces", "cited_title": "Replace lobby light fixtures", "expected_flag": false, "conflicting": null, "rationale": "The work ends at the front desk, which fits the lobby."},
+  {"description": "Fed new pendants out of the server room panel", "cited_title": "Replace lobby light fixtures", "expected_flag": false, "conflicting": null, "rationale": "The panel's room is the source, without the word from."},
+  {"description": "Homerun back to electrical room panel for new sconces", "cited_title": "Replace lobby light fixtures", "expected_flag": false, "conflicting": null, "rationale": "The panel's room is the source, although the note says to."},
+  {"description": "Ran new circuit from electrical room to server room", "cited_title": "Replace lobby light fixtures", "expected_flag": true, "conflicting": "both", "rationale": "Ignoring the source still leaves the server room, which is a real mismatch."},
+  {"description": "Ran feeder from electrical room panel to roof units", "cited_title": "Replace lobby light fixtures", "expected_flag": true, "conflicting": "both", "rationale": "Ignoring the source still leaves the roof, which is a real mismatch."},
+  {"description": "Removed outlets from break room", "cited_title": "Replace lobby light fixtures", "expected_flag": true, "conflicting": "both", "rationale": "Here from names the work location. The fix must not hide it."},
+  {"description": "Pulled old data drops from conference room", "cited_title": "Upgrade panel in electrical room", "expected_flag": true, "conflicting": "both", "rationale": "Here from names the work location. The fix must not hide it."}
+]

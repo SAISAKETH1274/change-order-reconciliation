@@ -8,7 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from change_order_tool.matcher import reconcile
 
-rows = json.loads((Path(__file__).parent / "job_e2512" / "fresh_conflicts.json").read_text(encoding="utf-8"))
+DEFAULT = Path(__file__).parent / "job_e2512" / "fresh_conflicts.json"
+rows = json.loads((Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT).read_text(encoding="utf-8"))
 correct = 0
 for row in rows:
     source = {"file": "fresh", "line": 1}
