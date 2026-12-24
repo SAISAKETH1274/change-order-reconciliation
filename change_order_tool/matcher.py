@@ -30,6 +30,52 @@ WORK_CHANGE = re.compile(
     r"|(?:ran|installed|mounted|pulled|wired) (?:(?:a|an|the|one|two) )?(?:new|additional|extra|dedicated|temporary))\b"
 )
 
+# Conduit is left out because it can serve any of these, so on its own it never shows a conflict.
+WORK_KINDS = {
+    "lighting": r"light(?:s|ing)?|fixtures?|luminaires?|dimmers?",
+    "power": r"outlets?|receptacles?|circuits?|panels?|floor box(?:es)?|feeders?",
+    "access control": r"access control|(?:card|badge) readers?",
+    "data": r"data (?:drops?|outlets?)|network drops?|fiber",
+    "cameras": r"cameras?",
+    "fire alarm": r"fire alarm",
+    "grounding": r"grounding",
+}
+PLACES = {
+    "lobby": r"lobby|reception|front (?:desk|entrance|door)|main entrance",
+    "server room": r"server room|it room|data room|idf|mdf",
+    "break room": r"break ?room|lunch ?room",
+    "conference room": r"(?:conference|meeting) room",
+    "electrical room": r"electrical room",
+    "parking": r"parking (?:lot|garage)|garage",
+    "roof": r"roof",
+}
+DIRECTIONAL_PLACE = re.compile(r"\b(north|south|east|west)(?: side)? (entrance|entry|door|corridor|hallway)\b")
+
+
+def _named(patterns, text):
+    # "Data outlet" is data work, so the longer name must hide the "outlet" inside it.
+    data = re.compile(rf"\b(?:{WORK_KINDS['data']})\b")
+    found = set()
+    for name, pattern in patterns.items():
+        searched = data.sub(" ", text) if name == "power" else text
+        if re.search(rf"\b(?:{pattern})\b", searched):
+            found.add(name)
+    return found
+
+
+def _places(text):
+    found = _named(PLACES, text)
+    for direction, place in DIRECTIONAL_PLACE.findall(text):
+        found.add(f"{direction} {'corridor' if place in ('corridor', 'hallway') else 'entrance'}")
+    return found
+
+
+def _clearly_different_work(description, title):
+    """Return true only when both texts name a kind of work and a place, and neither overlaps."""
+    first, second = (" ".join(text.lower().split()) for text in (description, title))
+    pairs = ((_named(WORK_KINDS, first), _named(WORK_KINDS, second)), (_places(first), _places(second)))
+    return all(ours and theirs and not ours & theirs for ours, theirs in pairs)
+
 
 def _crew_reports_extra_work(description):
     text = " ".join(description.lower().replace("\u2019", "'").split())
@@ -101,8 +147,18 @@ def reconcile(records):
                 if details is not None and _work_details(order["title"]) == details
             ]
 
+        # A rejected or void request is already flagged, so only a live one is checked for a conflict.
+        conflicts = [
+            order for order in matches
+            if reference is not None and order["status"] not in INACTIVE_STATUSES
+            and _clearly_different_work(ticket["description"], order["title"])
+        ]
+        matches = [order for order in matches if order not in conflicts]
+
         reasons = []
-        if reference is not None and not matches:
+        if conflicts:
+            reasons.append("cited_change_request_covers_different_work")
+        elif reference is not None and not matches:
             reasons.append("referenced_change_request_missing")
         # A rejected or void request does not cover the work, but any other match does.
         statuses = {order["status"] for order in matches}
@@ -128,6 +184,14 @@ def reconcile(records):
                     "source": order["source"],
                 }
                 for order in matches
+            ],
+            "conflicting_change_requests": [
+                {
+                    "change_order_id": order["change_order_id"],
+                    "status": order["status"],
+                    "source": order["source"],
+                }
+                for order in conflicts
             ],
         })
     return decisions

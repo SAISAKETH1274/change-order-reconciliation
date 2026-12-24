@@ -1,0 +1,14 @@
+WRONG expected True (both), got False: Mounted cameras over loading dock | Relocate break room receptacles
+ok    expected True (both), got True: Pulled data drops in conference room | Upgrade panel in electrical room
+WRONG expected True (both), got False: Replaced exhaust fan motor on roof | Replace lobby light fixtures
+WRONG expected True (both), got False: Hooked up EV charger in garage | Install data drops in training room
+WRONG expected True (location only), got False: Replaced light fixtures in conference room | Replace lobby light fixtures
+WRONG expected True (work only), got False: Added two outlets in lobby | Replace lobby light fixtures
+ok    expected False, got False: Swapped lobby lights and hauled off old fixtures | Replace lobby light fixtures
+ok    expected False, got False: Ran pipe for new circuits in server room | Add dedicated circuits in IT room
+ok    expected False, got False: Changed out cans by front desk | Replace lobby light fixtures
+ok    expected False, got False: Terminated readers, east side door | Install additional conduit for east entrance access control
+WRONG expected False, got True: Ran feed from electrical room panel for new cans | Replace lobby light fixtures
+ok    expected False, got False: Worked on second floor | Replace lobby light fixtures
+
+Correct: 6 of 12

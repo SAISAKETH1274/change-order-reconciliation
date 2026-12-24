@@ -25,9 +25,29 @@ The rule needs both an outside request and a specific addition or change to the 
 - Eight tickets show specific mistakes. They do not support an accuracy rate.
 - The cases were written by someone who knew the rules, and the fixes were made with these cases in view.
 - “At owner request” flags a ticket on its own, so “Cleaned up at owner request” would be flagged.
-- Any change-order number in the log clears a ticket unless that request is rejected or void, even when it covers unrelated work. This job does not test that.
+- This job does not test a valid change-order number that covers different work. Job E-2512 does.
 - A possible replacement appears only when its title repeats every word of the rejected or void request's title.
 - The buttons only confirm possible extra work or dismiss the flag. Neither fits a ticket whose work is approved but whose change-order number is wrong. Revisit this after the E-2512 baseline.
+
+## Second job: valid numbers that cover different work
+
+Job E-2512 has five tickets that cite approved change orders. It targets one known gap, so its scores are not an overall accuracy figure. The labels were committed (`d5c4bec`) before the first run.
+
+| Measure | First run | Conflict rule |
+| --- | --- | --- |
+| Tickets fully matching labels | 1 of 5 | 3 of 5 |
+| Flags raised | 0 of 3 | 2 of 3 |
+| Routed to review | 0 of 1 | 0 of 1 |
+| Suggestions shown | 0 of 1 | 0 of 1 |
+| Card notes shown | 0 of 4 | 0 of 4 |
+| Tickets in the queue, 4 expected | 0 | 2 |
+
+The rule flags a cited request only when the kind of work and the place both clearly differ. It changed TT-201 and TT-203 and no other ticket in either job. TT-204 and TT-205 are still missed.
+
+We wrote 12 fresh pairs and their desired outcomes (`45139f4`) before the rule existed. It got 6 right.
+
+- It caught 1 of 6 real mismatches. Two misses differ in only one of work or place, which is the known cost of requiring both. The other three name work or places missing from the word lists, such as a loading dock, an exhaust fan, and an EV charger.
+- It left 5 of 6 matching pairs clear. It wrongly flagged “Ran feed from electrical room panel for new cans” against the lobby lights request, because it does not know that “cans” are lights and reads the panel's room as the work location.
 
 ## Questions for the subcontractor walkthrough
 
@@ -40,5 +60,7 @@ The rule needs both an outside request and a specific addition or change to the 
 
     python3 evaluation/score.py evaluation/job_e2511
     python3 evaluation/crew_notes.py
+    python3 evaluation/score.py evaluation/job_e2512
+    python3 evaluation/cited_conflicts.py
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.

@@ -117,6 +117,35 @@ class MatcherTests(unittest.TestCase):
                 self.assertEqual(decision["flag"], expected)
                 self.assertEqual(decision["reasons"], ["crew_reported_extra_work"] if expected else [])
 
+    def test_cited_request_conflict_needs_different_work_and_place(self):
+        ticket = self.records["time_tickets"][3]
+        order = self.records["change_orders"][0]
+        ticket["change_order_id"] = order["change_order_id"]
+        lights = "Replace lobby light fixtures"
+        readers = "Install additional conduit for east entrance access control"
+        for description, title, conflict in (
+            ("Installed two dedicated circuits in server room", lights, True),
+            ("Ran conduit for east entrance card readers", lights, True),
+            ("Ran pipe to the badge readers at east door", readers, False),
+            ("Ran conduit in server room", lights, False),
+            ("Installed two dedicated circuits", lights, False),
+            ("Replaced lights in server room", lights, False),
+            ("Added outlet in lobby", lights, False),
+            ("Continued work from yesterday", lights, False),
+        ):
+            with self.subTest(description=description):
+                ticket["description"] = description
+                order["title"] = title
+                decision = reconcile(self.records)[3]
+                self.assertEqual(decision["flag"], conflict)
+                self.assertFalse(decision["needs_review"])
+                expected = ["cited_change_request_covers_different_work"] if conflict else []
+                self.assertEqual(decision["reasons"], expected)
+                matched, conflicting = decision["change_request_matches"], decision["conflicting_change_requests"]
+                listed, other = (conflicting, matched) if conflict else (matched, conflicting)
+                self.assertEqual([row["change_order_id"] for row in listed], ["CO-001"])
+                self.assertEqual(other, [])
+
     def test_context_match_exposes_ambiguity_and_excludes_other_jobs(self):
         floor_move = self.records["time_tickets"][2]
         self.records["time_tickets"].extend([
