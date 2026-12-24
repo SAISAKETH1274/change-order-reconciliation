@@ -48,7 +48,7 @@ def main():
         unresolved = sum(decision["needs_review"] for decision in records["reconciliation"])
         if unresolved:
             verb = "ticket needs" if unresolved == 1 else "tickets need"
-            print(f"{unresolved} more {verb} review: no matching change order or other evidence.")
+            print(f"{unresolved} more {verb} review: the records do not give enough to decide.")
     return 0
 
 

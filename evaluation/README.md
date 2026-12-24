@@ -33,16 +33,16 @@ The rule needs both an outside request and a specific addition or change to the 
 
 Job E-2512 has five tickets that cite approved change orders. It targets one known gap, so its scores are not an overall accuracy figure. The labels were committed (`d5c4bec`) before the first run.
 
-| Measure | First run | Conflict rule | Cited request on card | Possible match on card |
-| --- | --- | --- | --- | --- |
-| Tickets fully matching labels | 1 of 5 | 3 of 5 | 3 of 5 | 3 of 5 |
-| Flags raised | 0 of 3 | 2 of 3 | 2 of 3 | 2 of 3 |
-| Routed to review | 0 of 1 | 0 of 1 | 0 of 1 | 0 of 1 |
-| Suggestions shown | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 |
-| Card notes shown | 0 of 4 | 0 of 4 | 1 of 4 | 2 of 4 |
-| Tickets in the queue, 4 expected | 0 | 2 | 2 | 2 |
+| Measure | First run | Conflict rule | Cited request on card | Possible match on card | Vague-note rule | Vague-note card |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tickets fully matching labels | 1 of 5 | 3 of 5 | 3 of 5 | 3 of 5 | 4 of 5 | 4 of 5 |
+| Flags raised | 0 of 3 | 2 of 3 | 2 of 3 | 2 of 3 | 2 of 3 | 2 of 3 |
+| Routed to review | 0 of 1 | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 1 of 1 |
+| Suggestions shown | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |
+| Card notes shown | 0 of 4 | 0 of 4 | 1 of 4 | 2 of 4 | 2 of 4 | 3 of 4 |
+| Tickets in the queue, 4 expected | 0 | 2 | 2 | 2 | 3 | 3 |
 
-The rule flags a cited request only when the kind of work and the place both clearly differ. It changed TT-201 and TT-203 and no other ticket in either job. TT-204 and TT-205 are still missed.
+The rule flags a cited request only when the kind of work and the place both clearly differ. It changed TT-201 and TT-203 and no other ticket in either job. TT-204 is still missed.
 
 We wrote 12 fresh pairs and their desired outcomes (`45139f4`) before the rule existed. It got 6 right.
 
@@ -54,6 +54,12 @@ We wrote 12 fresh pairs and their desired outcomes (`45139f4`) before the rule e
 The matcher now ignores a place that follows “from” in a note about a feed, circuit, or other supply. The wrong flag above cleared, which moves that set to 7 of 12. No ticket changed in either job.
 
 We wrote nine new pairs and their desired outcomes (`b824259`) before the fix. It got 7 right. All four real mismatches still flag, including “Removed outlets from break room,” where “from” names the work location. Two notes are still wrongly flagged because they name the source another way: “Fed new pendants out of the server room panel” and “Homerun back to electrical room panel for new sconces.”
+
+### Vague-note rule
+
+A cited ticket goes to review when its note names no work. The rule checks that every word is filler, a place, or the cited number, so an unfamiliar word keeps the ticket clear. It changed TT-205 and no other ticket in either job.
+
+We wrote 12 notes and their desired outcomes (`b8b9fc8`) before the rule existed. It got 11 right. It cleared “Worked with Mike” because it does not know that “Mike” is a person. All five notes that name work stayed clear. These notes are short and simple, so real crew notes may do worse.
 
 ## Questions for the subcontractor walkthrough
 
@@ -69,5 +75,6 @@ We wrote nine new pairs and their desired outcomes (`b824259`) before the fix. I
     python3 evaluation/score.py evaluation/job_e2512
     python3 evaluation/cited_conflicts.py
     python3 evaluation/cited_conflicts.py evaluation/fresh_feed_sources.json
+    python3 evaluation/cited_conflicts.py evaluation/fresh_vague_notes.json
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.
