@@ -113,3 +113,20 @@ class ReviewTests(unittest.TestCase):
                     self.assertIn("Possible replacement · CO-002", card)
                     self.assertIn(shown, card)
                     self.assertIn("change_orders.csv · line 3", card)
+
+    def test_conflicting_request_is_shown_and_not_called_missing(self):
+        records = import_records(EXAMPLES / "change_orders.csv", EXAMPLES / "time_tickets.csv")
+        order, ticket = records["change_orders"][0], records["time_tickets"][0]
+        order["title"] = "Replace lobby light fixtures"
+        ticket["description"] = "Installed two dedicated circuits in server room"
+        for status, state in (("approved", "is approved"), ("submitted", "is still pending"), ("draft", "is still a draft")):
+            with self.subTest(status=status):
+                order["status"] = status
+                card = _card(0, reconcile(records)[0], ticket, {}, None, "test-token", records["change_orders"])
+                self.assertIn("is in the log but appears to cover different work", card)
+                self.assertIn("Cited change request · CO-001", card)
+                self.assertIn("<strong>Replace lobby light fixtures</strong>", card)
+                self.assertIn(f"<p>{status.capitalize()}</p>", card)
+                self.assertIn(f"TT-018 cites CO-001, which {state} for “Replace lobby light fixtures”.", card)
+                self.assertIn("change_orders.csv · line 2", card)
+                self.assertNotIn("No matching change request found", card)

@@ -51,7 +51,9 @@ Crew notes can supply evidence on their own when they include phrases such as �
 
 Open [the review queue](http://127.0.0.1:8000) while the server is running. Each flagged ticket shows the reason for review and where to find the source records. Tickets with `needs_review` set appear after the flagged ones, under “No evidence either way.” Choose **Confirm possible extra work** to mark the ticket for follow-up, or **Dismiss flag** to close it. The second button reads **Dismiss ticket** when there is no flag. Either decision can be changed from the same card.
 
-When a flagged ticket matches a rejected or void request, the card shows the request ID, status, and source row. If a draft, submitted, or approved request repeats all the words of its title, the card also shows that request as a possible replacement to verify before billing. Titles worded differently are not linked. When one email fits several tickets, each card names them all and asks whether their hours overlap.
+When a flagged ticket matches a rejected or void request, the card shows the request ID, status, and source row. When a cited request appears to cover different work, the card shows its title, status, and source row next to the crew’s description.
+
+If a draft, submitted, or approved request repeats all the words of its title, the card also shows that request as a possible replacement to verify before billing. Titles worded differently are not linked. When one email fits several tickets, each card names them all and asks whether their hours overlap.
 
 Generate a fresh report with `--reconcile` to apply these rules to an earlier import.
 

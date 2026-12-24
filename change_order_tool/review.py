@@ -20,6 +20,8 @@ REASONS = {
     "referenced_change_request_missing": "The change request referenced on the ticket is missing from the log.",
     "change_request_rejected": "A matching change request was rejected.",
     "change_request_void": "A matching change request is marked void.",
+    "cited_change_request_covers_different_work":
+        "The cited change request is in the log but appears to cover different work.",
     "crew_reported_extra_work": "The crew reported possible extra work.",
     "email_requests_matching_work": "An email requests work that likely matches this ticket.",
 }
@@ -110,6 +112,11 @@ def _replacement_note(ticket, cited, order):
     )
 
 
+def _cited_for(ticket, order):
+    state = {"submitted": "is still pending", "draft": "is still a draft"}.get(order["status"], "is approved")
+    return f"{ticket['ticket_id']} cites {order['change_order_id']}, which {state} for “{order['title']}”."
+
+
 def _card(index, flag, ticket, emails, status, token, orders=()):
     # A report from a newer matcher can hold reasons this screen has no wording for.
     reasons = [REASONS.get(reason, reason.replace("_", " ").capitalize()) for reason in flag["reasons"]]
@@ -121,7 +128,27 @@ def _card(index, flag, ticket, emails, status, token, orders=()):
     state_class = "status resolved" if status else "status"
     evidence = []
     matches = flag["change_request_matches"]
-    missing_request = "<p>No matching change request found in the imported log.</p>" if not matches else ""
+    by_id = {order["change_order_id"]: order for order in orders if order["job_id"] == flag["job_id"]}
+    conflicts = [by_id[row["change_order_id"]] for row in flag.get("conflicting_change_requests", [])]
+    missing_request = ""
+    if not matches and not conflicts:
+        missing_request = "<p>No matching change request found in the imported log.</p>"
+    # Repeat the crew's words next to the cited request so the two can be compared.
+    work = f"<p><strong>{escape(ticket['description'])}</strong></p>" if conflicts else ""
+    for order in conflicts:
+        note = (
+            f"{_cited_for(ticket, order)} The ticket describes different work. "
+            "Check the change-order number before billing these hours."
+        )
+        evidence.append(f"""
+            <section>
+              <h3>Cited change request · {escape(order["change_order_id"])}</h3>
+              <p><strong>{escape(order["title"])}</strong></p>
+              <p>{escape(order["status"].capitalize())}</p>
+              <p>{escape(note)}</p>
+              <p class="meta">{_source(order)}</p>
+            </section>
+        """)
     for match in matches:
         request_status = match.get("status", "Status unavailable").capitalize()
         evidence.append(f"""
@@ -168,6 +195,7 @@ def _card(index, flag, ticket, emails, status, token, orders=()):
           <div class="evidence">
             <section>
               <h3>Crew time ticket</h3>
+              {work}
               <p>{escape(ticket["work_date"])} · {escape(ticket["hours"])} hours</p>
               {ticket_reference}
               {missing_request}
