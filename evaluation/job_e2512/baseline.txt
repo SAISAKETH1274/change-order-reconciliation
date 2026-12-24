@@ -1,0 +1,41 @@
+TT-201 WRONG
+    flag: expected True, got False
+    reasons: expected ['cited_change_request_covers_different_work'], got []
+    matching_change_order_ids: expected [], got ['CO-201']
+TT-202 ok
+TT-203 WRONG
+    flag: expected True, got False
+    reasons: expected ['cited_change_request_covers_different_work'], got []
+    matching_change_order_ids: expected [], got ['CO-201']
+TT-204 WRONG
+    flag: expected True, got False
+    reasons: expected ['work_not_covered_by_cited_change_request'], got []
+    matching_change_order_ids: expected [], got ['CO-201']
+    partial_change_order_ids: expected ['CO-201'], got []
+TT-205 WRONG
+    needs_review: expected True, got False
+    matching_change_order_ids: expected [], got ['CO-202']
+
+Tickets fully matching labels: 1 of 5
+Extra work not flagged: 3 of 3 ['TT-201', 'TT-203', 'TT-204']
+Routine work flagged: 0 of 2 []
+No evidence either way: 0 []
+Tickets in the queue: 0, expected 4
+
+Scored separately:
+Flags raised: 0 of 3
+Flags with the agreed reason: 0 of 3
+Routed to review: 0 of 1
+Confirmed match TT-201: expected [], got ['CO-201'] WRONG
+Confirmed match TT-202: expected ['CO-202'], got ['CO-202'] ok
+Confirmed match TT-203: expected [], got ['CO-201'] WRONG
+Confirmed match TT-204: expected [], got ['CO-201'] WRONG
+Confirmed match TT-205: expected [], got ['CO-202'] WRONG
+Partial match TT-204: expected ['CO-201'], got [] WRONG
+Suggestion TT-203: expected ['CO-202'], got [] WRONG
+
+Card notes, scored separately:
+TT-201 not shown
+TT-203 not shown
+TT-204 not shown
+TT-205 not shown

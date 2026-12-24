@@ -12,6 +12,27 @@ from change_order_tool.matcher import reconcile
 from change_order_tool.review import _card
 
 
+def _print_reference_scores(expected, actuals, cases):
+    """Score each part of a cited change order separately. Labels that omit these fields skip this section."""
+    flags = [ticket for ticket, label in expected.items() if label["flag"]]
+    reviews = [ticket for ticket, label in expected.items() if label["needs_review"]]
+    print("\nScored separately:")
+    print(f"Flags raised: {sum(actuals[ticket]['flag'] for ticket in flags)} of {len(flags)}")
+    print(f"Flags with the agreed reason: {sum(actuals[t]['reasons'] == expected[t]['reasons'] for t in flags)} of {len(flags)}")
+    print(f"Routed to review: {sum(actuals[ticket]['needs_review'] for ticket in reviews)} of {len(reviews)}")
+    for key, name in (("matching_change_order_ids", "Confirmed match"), ("partial_change_order_ids", "Partial match")):
+        for ticket, label in expected.items():
+            wanted, got = label.get(key, []), actuals[ticket][key]
+            if wanted or got:
+                print(f"{name} {ticket}: expected {wanted}, got {got} {'ok' if wanted == got else 'WRONG'}")
+    for case in cases:
+        wanted = case.get("expected_suggestion", {}).get("suggested_change_order_ids", [])
+        for ticket in case["ticket_ids"]:
+            got = actuals[ticket]["suggested_change_order_ids"]
+            if wanted or got:
+                print(f"Suggestion {ticket}: expected {wanted}, got {got} {'ok' if wanted == got else 'WRONG'}")
+
+
 def main(job):
     records = import_records(job / "change_orders.csv", job / "time_tickets.csv", job / "emails.csv")
     cases = json.loads((job / "cases.json").read_text(encoding="utf-8"))
@@ -22,6 +43,7 @@ def main(job):
 
     correct = 0
     missed, false_flags = [], []
+    actuals = {}
     for ticket, label in expected.items():
         decision = decisions[ticket]
         actual = {
@@ -30,7 +52,12 @@ def main(job):
             "reasons": decision["reasons"],
             "matching_email_ids": [match["email_id"] for match in decision["email_matches"]],
             "matching_change_order_ids": [match["change_order_id"] for match in decision["change_request_matches"]],
+            "cited_change_order_ids": [value for value in [tickets[ticket]["change_order_id"]] if value],
+            # The matcher has no such output yet. These are the names a fix should use.
+            "partial_change_order_ids": decision.get("partial_change_order_ids", []),
+            "suggested_change_order_ids": decision.get("suggested_change_order_ids", []),
         }
+        actuals[ticket] = actual
         differences = [f"{key}: expected {label[key]}, got {actual[key]}" for key in label if label[key] != actual[key]]
         correct += not differences
         if label["flag"] and not actual["flag"]:
@@ -46,6 +73,11 @@ def main(job):
     print(f"Extra work not flagged: {len(missed)} of {sum(row['flag'] for row in expected.values())} {missed}")
     print(f"Routine work flagged: {len(false_flags)} of {sum(not row['flag'] for row in expected.values())} {false_flags}")
     print(f"No evidence either way: {len(unresolved)} {unresolved}")
+    if any("cited_change_order_ids" in label for label in expected.values()):
+        queue = sum(row["flag"] or row["needs_review"] for row in actuals.values())
+        wanted = sum(row["flag"] or row["needs_review"] for row in expected.values())
+        print(f"Tickets in the queue: {queue}, expected {wanted}")
+        _print_reference_scores(expected, actuals, cases)
 
     print("\nCard notes, scored separately:")
     for case in cases:
