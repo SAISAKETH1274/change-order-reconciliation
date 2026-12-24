@@ -1,0 +1,98 @@
+[
+  {
+    "description": "Same as Monday",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": true,
+    "conflicting": null,
+    "rationale": "Names no work."
+  },
+  {
+    "description": "Finished up",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": true,
+    "conflicting": null,
+    "rationale": "Names no work."
+  },
+  {
+    "description": "Cont'd from Tues",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": true,
+    "conflicting": null,
+    "rationale": "Names no work, in shorthand."
+  },
+  {
+    "description": "Worked on CO-1 all day",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": true,
+    "conflicting": null,
+    "rationale": "Repeats the number but names no work."
+  },
+  {
+    "description": "Second floor, all day",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": true,
+    "conflicting": null,
+    "rationale": "Gives a location but no work, like TT-104."
+  },
+  {
+    "description": "Continued at east door",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": true,
+    "conflicting": null,
+    "rationale": "Gives a location that fits, but no work."
+  },
+  {
+    "description": "Worked with Mike",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": true,
+    "conflicting": null,
+    "rationale": "Names a person but no work."
+  },
+  {
+    "description": "Terminated readers",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": false,
+    "conflicting": null,
+    "rationale": "Names work that fits the request."
+  },
+  {
+    "description": "Continued pulling MC",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": false,
+    "conflicting": null,
+    "rationale": "Names work in trade shorthand the matcher may not know."
+  },
+  {
+    "description": "Finished trim-out",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": false,
+    "conflicting": null,
+    "rationale": "Names a stage of work, not nothing."
+  },
+  {
+    "description": "Worked on maglocks",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": false,
+    "conflicting": null,
+    "rationale": "Names equipment the matcher may not know."
+  },
+  {
+    "description": "Punch list from yesterday",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_flag": false,
+    "expected_needs_review": false,
+    "conflicting": null,
+    "rationale": "Names a task, although a loose one."
+  }
+]

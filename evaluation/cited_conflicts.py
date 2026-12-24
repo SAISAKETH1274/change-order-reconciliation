@@ -1,4 +1,4 @@
-"""Check the cited-work conflict rule on fresh pairs whose outcomes were written before the rule existed."""
+"""Check the cited-work rules on fresh pairs whose outcomes were written before each rule existed."""
 
 import json
 from pathlib import Path
@@ -23,9 +23,10 @@ for row in rows:
             "hours": "1.00", "change_order_id": "CO-1", "source": source,
         }],
     })
-    ok = decision["flag"] == row["expected_flag"]
+    key = "needs_review" if "expected_needs_review" in row else "flag"
+    ok = decision["flag"] == row["expected_flag"] and decision[key] == row[f"expected_{key}"]
     correct += ok
     kind = f" ({row['conflicting']})" if row["conflicting"] else ""
-    print(f"{'ok   ' if ok else 'WRONG'} expected {row['expected_flag']}{kind}, got {decision['flag']}: "
+    print(f"{'ok   ' if ok else 'WRONG'} expected {row[f'expected_{key}']}{kind}, got {decision[key]}: "
           f"{row['description']} | {row['cited_title']}")
 print(f"\nCorrect: {correct} of {len(rows)}")
