@@ -1,0 +1,100 @@
+[
+  {
+    "description": "Tapped off the server room panel for new pendants",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "The panel's room is the source."
+  },
+  {
+    "description": "Tied new sconces into electrical room panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "The panel's room is the source."
+  },
+  {
+    "description": "Pulled power off IT room panel for new pendants",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "The panel's room is the source."
+  },
+  {
+    "description": "From electrical room panel, fed new sconces",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "The source comes first in the note."
+  },
+  {
+    "description": "Ran homeruns to electrical room for new pendants",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "A homerun ends at the source."
+  },
+  {
+    "description": "New pendants are on a circuit out of the electrical room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": false,
+    "conflicting": null,
+    "rationale": "The circuit's room is the source."
+  },
+  {
+    "description": "Replaced server room panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "The panel is the work, so its room is the work location."
+  },
+  {
+    "description": "Took out receptacles from conference room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "From names the work location."
+  },
+  {
+    "description": "Removed breakers from electrical room panel",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "The work is at the panel."
+  },
+  {
+    "description": "Ran power from server room panel to break room receptacles",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "The break room is the work location."
+  },
+  {
+    "description": "Homerun to electrical room panel from new roof receptacles",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "A homerun reverses the direction. The roof is the work location."
+  },
+  {
+    "description": "Installed two circuits out of the electrical room to server room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "The server room is the work location."
+  },
+  {
+    "description": "Relocated receptacles from break room to conference room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "Both rooms are work locations."
+  },
+  {
+    "description": "Added receptacles in conference room off the existing circuit",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_flag": true,
+    "conflicting": "both",
+    "rationale": "The conference room is the work location."
+  }
+]
