@@ -1,0 +1,18 @@
+WRONG expected flag, got clear [outcome]: Installed an EV charger at the loading dock
+WRONG expected flag, got clear [outcome]: Added two receptacles at the loading dock
+WRONG expected flag, got clear [outcome]: Wired exhaust fan on the roof
+WRONG expected flag, got clear [outcome]: Trimmed out cans in the conference room
+WRONG expected flag, got clear [outcome]: Mounted readers at the server room door
+WRONG expected flag, got clear [outcome, partial match, uncovered work]: Hung cans in the lobby and added a receptacle at reception
+WRONG expected flag, got clear [outcome, partial match, uncovered work]: Hung readers at the east door and added an outlet by the window
+WRONG expected flag, got clear [outcome, partial match, uncovered work]: Replaced lobby lights and installed an exhaust fan in the restroom
+ok    expected clear, got clear: Hung cans in the lobby
+ok    expected clear, got clear: Hung readers at the east door and added an outlet to power them
+ok    expected clear, got clear: Mounted EV charger in the garage and ran a new circuit to feed it
+ok    expected clear, got clear: Ran pipe for east door badge readers and moved trash cans out of the way
+WRONG expected flag, got clear [outcome]: Programmed the VFD in the server room
+ok    expected clear, got clear: Worked on the ZR unit in the server room
+
+Correct outcome: 5 of 14
+Correct partial match: 11 of 14
+Correct uncovered work: 11 of 14
