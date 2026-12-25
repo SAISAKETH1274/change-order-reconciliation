@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 from change_order_tool.importer import import_records
-from change_order_tool.matcher import reconcile
+from change_order_tool.matcher import WORK_KINDS, _named, reconcile
 
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -188,6 +188,9 @@ class MatcherTests(unittest.TestCase):
             ("Swapped lobby lights and did some extra work", False, True, []),
             ("Swapped lobby lights, extra work per CO-001", False, False, []),
             ("Swapped lobby lights, added a circuit for them", False, False, []),
+            ("Hung cans in the lobby and ran a circuit to the cans", False, False, []),
+            ("Hung cans in the lobby and added an outlet to power the new cans", False, False, []),
+            ("Hung cans in the lobby and added an outlet by the window", True, False, ["added an outlet by the window"]),
         ):
             with self.subTest(description=description):
                 ticket["description"] = description
@@ -200,6 +203,23 @@ class MatcherTests(unittest.TestCase):
                 partial = flag or review
                 self.assertEqual(len(decision["partial_change_requests"]), int(partial))
                 self.assertEqual(len(decision["change_request_matches"]), int(not partial))
+
+    def test_shorthand_needs_supporting_words(self):
+        for note, kinds in (
+            ("hung cans in the lobby", {"lighting"}),
+            ("trimmed out two new cans", {"lighting"}),
+            ("moved trash cans out of the way", set()),
+            ("replaced trash cans", set()),
+            ("installed cans of paint", set()),
+            ("swapped out cans for trash pickup", set()),
+            ("cleared out the cans", set()),
+            ("mounted readers at the server room door", {"access control"}),
+            ("ran pipe to readers at the east door", {"access control"}),
+            ("let the meter readers at the east door in", set()),
+            ("waited on the readers", set()),
+        ):
+            with self.subTest(note=note):
+                self.assertEqual(_named(WORK_KINDS, note), kinds)
 
     def test_context_match_exposes_ambiguity_and_excludes_other_jobs(self):
         floor_move = self.records["time_tickets"][2]

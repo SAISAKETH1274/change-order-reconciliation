@@ -32,14 +32,32 @@ WORK_CHANGE = re.compile(
 
 # Conduit is left out because it can serve any of these, so on its own it never shows a conflict.
 WORK_KINDS = {
-    "lighting": r"light(?:s|ing)?|fixtures?|luminaires?|dimmers?",
+    "lighting": r"(?:can )?light(?:s|ing)?|fixtures?|luminaires?|dimmers?",
     "power": r"outlets?|receptacles?|circuits?|panels?|floor box(?:es)?|feeders?",
-    "access control": r"access control|(?:card|badge) readers?",
+    "access control": r"access control|(?:card|badge|door) readers?",
     "data": r"data (?:drops?|outlets?)|network drops?|fiber",
     "cameras": r"cameras?",
     "fire alarm": r"fire alarm",
     "grounding": r"grounding",
+    "ev charging": r"(?:ev|electric vehicle|car) charg(?:ers?|ing(?: stations?)?)",
+    "ventilation": r"exhaust fans?",
 }
+# "Cans" and "readers" count only when the words around them show lights or door hardware.
+# Only these words may come between, so "hung trash cans" and "installed meter readers" stay unknown.
+_SUPPORTED = (
+    r"\b(?:(?:hung|installed|mounted|wired|trimmed|terminated|replaced|swapped|changed|put in)(?: (?:out|up))?"
+    # "Added an outlet to power the readers" must still read as serving them.
+    r"|(?:outlets?|receptacles?|circuits?|feeds?|feeders?|power|conduit|pipe)"
+    r" (?:for|to(?: (?:power|feed|serve))?|feeding|powering|serving))"
+    r"(?: (?:the|a|an|new|old|existing|additional|more|one|two|three|four|five|six|\d+))*"
+)
+CANS = re.compile(
+    rf"(?P<lead>{_SUPPORTED}|\brecessed) cans\b(?! (?:of|for (?:the )?(?:trash|garbage|recycling))\b)"
+)
+READERS = re.compile(
+    rf"(?P<lead>{_SUPPORTED}) readers?\b"
+    r"|(?<!meter )\breaders?(?= (?:at|on|by|for) (?:the )?(?:\w+ ){0,2}(?:doors?|entrance|entry|gate)\b)"
+)
 PLACES = {
     "lobby": r"lobby|reception|front (?:desk|entrance|door)|main entrance",
     "server room": r"server room|it room|data room|idf|mdf",
@@ -48,6 +66,7 @@ PLACES = {
     "electrical room": r"electrical room",
     "parking": r"parking (?:lot|garage)|garage",
     "roof": r"roof",
+    "loading dock": r"loading docks?",
 }
 DIRECTIONAL_PLACE = re.compile(r"\b(north|south|east|west)(?: side)? (entrance|entry|door|corridor|hallway)\b")
 
@@ -88,7 +107,14 @@ def _without_feed_sources(text):
     return ". ".join(kept)
 
 
+def _spell_out(text):
+    """Give supported shorthand its full name, so the word lists never match "cans" or "readers" alone."""
+    text = CANS.sub(lambda m: f"{m['lead']} can lights", text)
+    return READERS.sub(lambda m: f"{m['lead']} door readers" if m["lead"] else "door readers", text)
+
+
 def _named(patterns, text):
+    text = _spell_out(text)
     # "Data outlet" is data work, so the longer name must hide the "outlet" inside it.
     data = re.compile(rf"\b(?:{WORK_KINDS['data']})\b")
     found = set()
@@ -149,7 +175,7 @@ INSTALLED_PANEL = re.compile(r"\b(?:added|installed|mounted|put in) (?:(?:a|an|t
 
 def _added_item(clause):
     """Name what a clause adds, or return None when it adds nothing the matcher knows."""
-    clause = SOURCE_PANEL.sub(" ", clause)
+    clause = SOURCE_PANEL.sub(" ", _spell_out(clause))
     action = NEW_WORK.search(clause)
     if action is None:
         return None
