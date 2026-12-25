@@ -26,17 +26,6 @@ No output from the two `diff` commands means that nothing changed. E-2511 has si
 - `change_order_tool/review.py` serves the review queue and writes the card wording.
 - `evaluation/` holds the frozen jobs, fresh checks, saved results, and walkthrough sheet.
 
-## Next: hours prompt
-
-Add the hours question to the new feed and new panel cards. Commit the wording checks first.
-
-> The ticket also describes running a new feed. Check whether that work was covered by CO-201, and how many of the 7 hours belong to it, before billing.
-
-- “Ran feed to a new panel” asks only about the feed and its hours. The note does not say who installed the panel.
-- A ticket with two added items keeps naming both and asking about their hours together.
-- The TT-204 note stays exactly as it is.
-- Ticket decisions stay the same in both jobs.
-
 ## Later
 
 1. Widen the vocabulary. Unknown words caused most of the missed wrong change-order numbers. An unfamiliar word must never count as a mismatch.
