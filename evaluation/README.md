@@ -83,6 +83,27 @@ A later fix corrected how the card names added work. “Ran a new feed from the 
 
 The feed and panel cards now also ask how many of the ticket's hours belong to that work. “Ran feed to a new panel” asks only about the feed, because the note does not say who installed the panel. We wrote ten notes with their card wording (`77b1665`) before the change. The old wording got 4 right and the new one got all 10. The ticket decisions in these notes were already right, and the matcher did not change. Five expectations in the earlier nine-note set were extended to include the hours question, and its saved results are kept as they were. Every decision in both jobs stayed the same.
 
+### Wider vocabulary
+
+The matcher now knows EV chargers, exhaust fans, and loading docks. It reads “cans” as lights and “readers” as access control only when nearby words support it, such as “hung cans” or “readers at the east door.” Trash cans, cans of paint, and meter readers stay unknown.
+
+We wrote 14 notes and their desired outcomes (`309d6b5`) before the change. The old rules cleared all 14 and got 5 right. The new ones got 13. Every decision in both jobs stayed the same.
+
+- It missed “Programmed the VFD in the server room.” We left “VFD” out of this round on purpose, and an unknown word never counts as a mismatch.
+- “Worked on the ZR unit in the server room” stays clear, as it should.
+- Most of these words came from earlier misses, so 13 of 14 shows that known gaps closed. It does not show how the matcher handles new words.
+- “Hung readers at the east door and added an outlet to power them” now clears because the outlet serves the readers. The same note with “an outlet by the window” flags.
+- Extra notes tried before the commit showed that “an outlet to power the readers” and “a circuit to the cans” would be wrongly flagged. The rule was corrected and unit tests cover the wording for cans. These notes are not part of the 14.
+
+Three earlier misses also cleared up. The first set of cited pairs moved from 7 to 9 of 12, and the partial-coverage notes from 14 to 15 of 16. Their saved results are kept as they were.
+
+Known gaps:
+
+- “Finished lobby lights then hooked up an EV charger” is still missed, because “hooked up” is not a known way to add work.
+- “Unloaded panels at the loading dock” is flagged against a lobby lights request, although a delivery may not be separate work.
+- A note that gives only the loading dock, such as “Worked at the loading dock,” now goes to review like any other place without work.
+- The card writes “ev charger” in lowercase.
+
 All five labels now match, but every rule was written with these five tickets in view. The fresh checks are the better guide to how the rules handle new wording.
 
 ## Questions for the subcontractor walkthrough
@@ -104,5 +125,6 @@ All five labels now match, but every rule was written with these five tickets in
     python3 evaluation/partial_coverage.py
     python3 evaluation/partial_coverage.py evaluation/fresh_added_feeds.json
     python3 evaluation/partial_coverage.py evaluation/fresh_hours_prompt.json
+    python3 evaluation/partial_coverage.py evaluation/fresh_vocabulary.json
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.
