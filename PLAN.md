@@ -28,6 +28,6 @@ No output from the two `diff` commands means that nothing changed. E-2511 has si
 
 ## Later
 
-1. Widen the vocabulary. Unknown words caused most of the missed wrong change-order numbers. An unfamiliar word must never count as a mismatch.
-2. Rework the buttons. “Confirm possible extra work” does not fit a wrong change-order number, and there is no way to mark a ticket as waiting on an answer.
-3. Run the walkthrough with someone who prepares billing at an electrical contractor, using `evaluation/facilitator_sheet.md`.
+1. Rework the buttons. “Confirm possible extra work” does not fit a wrong change-order number, and there is no way to mark a ticket as waiting on an answer.
+2. Run the walkthrough with someone who prepares billing at an electrical contractor, using `evaluation/facilitator_sheet.md`.
+3. Close the remaining vocabulary gaps listed under “Wider vocabulary” in `evaluation/README.md`, such as “hooked up” and “VFD.” An unfamiliar word must never count as a mismatch.
