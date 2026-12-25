@@ -5,7 +5,7 @@
     "expected_outcome": "flag",
     "expected_partial_match": true,
     "expected_uncovered_work": "feed",
-    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1.",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1, and how much of the 1 hour belongs to it, before billing.",
     "rationale": "The feed is the added work. The panel is where it starts."
   },
   {
@@ -14,7 +14,7 @@
     "expected_outcome": "flag",
     "expected_partial_match": true,
     "expected_uncovered_work": "feed",
-    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1.",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1, and how much of the 1 hour belongs to it, before billing.",
     "rationale": "The feed is the added work. The existing panel is where it starts."
   },
   {
@@ -23,7 +23,7 @@
     "expected_outcome": "flag",
     "expected_partial_match": true,
     "expected_uncovered_work": "panel",
-    "expected_card": "The ticket also describes installing a new panel. Check whether that work was covered by CO-1.",
+    "expected_card": "The ticket also describes installing a new panel. Check whether that work was covered by CO-1, and how much of the 1 hour belongs to it, before billing.",
     "rationale": "A new panel goes beyond replacing fixtures, even though it serves them."
   },
   {
@@ -32,7 +32,7 @@
     "expected_outcome": "flag",
     "expected_partial_match": true,
     "expected_uncovered_work": "feeder",
-    "expected_card": "The ticket also describes running a new feeder. Check whether that work was covered by CO-1.",
+    "expected_card": "The ticket also describes running a new feeder. Check whether that work was covered by CO-1, and how much of the 1 hour belongs to it, before billing.",
     "rationale": "The feeder is the added work."
   },
   {
@@ -41,7 +41,7 @@
     "expected_outcome": "flag",
     "expected_partial_match": true,
     "expected_uncovered_work": "feed",
-    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1.",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1, and how much of the 1 hour belongs to it, before billing.",
     "rationale": "The feed is named first. The new panel is also worth checking, but one question is enough to raise it."
   },
   {
