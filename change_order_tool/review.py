@@ -144,7 +144,7 @@ def _partial_note(ticket, order, uncovered):
         new = "new" if items[0].endswith("s") else "a new"
         return (
             f"{_cited_for(ticket, order)} The ticket also describes {action} {new} {items[0]}. "
-            f"Check whether that work was covered by {number}."
+            f"Check whether that work was covered by {number}, and {share} to it, before billing."
         )
     phrases = []
     for clause, item in zip(uncovered, items):

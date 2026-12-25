@@ -81,6 +81,8 @@ We wrote 16 notes and their desired outcomes (`a5c5d43`) before the rule existed
 
 A later fix corrected how the card names added work. “Ran a new feed from the existing panel” now asks about the feed, not the panel where it starts. A new panel is flagged even when it serves the covered lights, while a circuit or feed that serves them still clears. We wrote nine notes with their outcomes and card wording (`89efadb`) before the fix. The old version got 4 right and the new one got all 9. Every decision in both jobs stayed the same.
 
+The feed and panel cards now also ask how many of the ticket's hours belong to that work. “Ran feed to a new panel” asks only about the feed, because the note does not say who installed the panel. We wrote ten notes with their card wording (`77b1665`) before the change. The old wording got 4 right and the new one got all 10. The ticket decisions in these notes were already right, and the matcher did not change. Five expectations in the earlier nine-note set were extended to include the hours question, and its saved results are kept as they were. Every decision in both jobs stayed the same.
+
 All five labels now match, but every rule was written with these five tickets in view. The fresh checks are the better guide to how the rules handle new wording.
 
 ## Questions for the subcontractor walkthrough
@@ -101,5 +103,6 @@ All five labels now match, but every rule was written with these five tickets in
     python3 evaluation/cited_conflicts.py evaluation/fresh_work_locations.json
     python3 evaluation/partial_coverage.py
     python3 evaluation/partial_coverage.py evaluation/fresh_added_feeds.json
+    python3 evaluation/partial_coverage.py evaluation/fresh_hours_prompt.json
 
 The saved results are in `job_e2511/baseline.txt`, `job_e2511/after_crew_note_fix.txt`, `job_e2511/after_card_notes.txt`, and `crew_notes_result.txt`.

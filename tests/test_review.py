@@ -191,9 +191,11 @@ class ReviewTests(unittest.TestCase):
              "an added receptacle and added cameras that CO-001 does not mention. Check whether that work was approved, "
              "and how many of the 7 hours belong to it, before billing."),
             ("Swapped lobby lights and ran a new feed from the existing panel", "7.00",
-             "The ticket also describes running a new feed. Check whether that work was covered by CO-001."),
+             "The ticket also describes running a new feed. Check whether that work was covered by CO-001, "
+             "and how many of the 7 hours belong to it, before billing."),
             ("Swapped lobby lights and installed a new panel to serve the lobby fixtures", "7.00",
-             "The ticket also describes installing a new panel. Check whether that work was covered by CO-001."),
+             "The ticket also describes installing a new panel. Check whether that work was covered by CO-001, "
+             "and how many of the 7 hours belong to it, before billing."),
             ("Swapped lobby lights and did some extra work", "7.00",
              "also mentions other work without describing it. Ask what it was, "
              "and how many of the 7 hours belong to it, before billing."),

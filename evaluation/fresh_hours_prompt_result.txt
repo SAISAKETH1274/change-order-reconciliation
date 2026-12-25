@@ -1,0 +1,15 @@
+ok    expected flag, got flag: Swapped lobby lights and ran a new feed from the electrical room panel
+ok    expected flag, got flag: Replaced lobby fixtures, then installed a new panel in the electrical room
+ok    expected flag, got flag: Swapped lobby lights and ran feed to a new panel
+ok    expected flag, got flag: Changed out lobby lights and pulled new feeders from the server room panel
+ok    expected flag, got flag: Finished lobby lights and installed two new panels
+ok    expected flag, got flag: Swapped lobby lights and ran a homerun back to the electrical room panel
+ok    expected flag, got flag: Swapped lobby lights, installed a new panel, and ran a new feed to the server room
+ok    expected flag, got flag: Swapped lobby lights, ran a new feed, and added an outlet at reception
+ok    expected flag, got flag: Swapped lobby lights, also added outlet at reception
+ok    expected clear, got clear: Replaced lobby lights and ran a new feed to serve them
+
+Correct outcome: 10 of 10
+Correct partial match: 10 of 10
+Correct uncovered work: 10 of 10
+Correct card wording: 10 of 10
