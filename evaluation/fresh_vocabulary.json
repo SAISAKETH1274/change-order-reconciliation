@@ -1,0 +1,115 @@
+[
+  {
+    "description": "Installed an EV charger at the loading dock",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Different work in a different place. Both the charger and the dock are new words."
+  },
+  {
+    "description": "Added two receptacles at the loading dock",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Different work in a different place. Only the dock is a new word."
+  },
+  {
+    "description": "Wired exhaust fan on the roof",
+    "cited_title": "Relocate conference room data drops",
+    "expected_outcome": "flag",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Different work in a different place. Only the fan is a new word."
+  },
+  {
+    "description": "Trimmed out cans in the conference room",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_outcome": "flag",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Cans are lights, so this is different work in a different place."
+  },
+  {
+    "description": "Mounted readers at the server room door",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Readers are access control, so this is different work in a different place."
+  },
+  {
+    "description": "Hung cans in the lobby and added a receptacle at reception",
+    "cited_title": "Install recessed lobby lighting",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "receptacle",
+    "rationale": "The cans fit the request. The receptacle is separate work."
+  },
+  {
+    "description": "Hung readers at the east door and added an outlet by the window",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "outlet",
+    "rationale": "The readers fit the request. Nothing connects the outlet to them, so it is separate work. Counterpart of the regression check that powers the readers."
+  },
+  {
+    "description": "Replaced lobby lights and installed an exhaust fan in the restroom",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "exhaust fan",
+    "rationale": "The fan is separate work."
+  },
+  {
+    "description": "Hung cans in the lobby",
+    "cited_title": "Install recessed lobby lighting",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Same work, different words."
+  },
+  {
+    "description": "Hung readers at the east door and added an outlet to power them",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Regression check, not a fresh note: it repeats a note from fresh_partial_notes.json that cleared by luck. The note connects the outlet to the readers, so the outlet serves the covered work.",
+    "regression_check": true
+  },
+  {
+    "description": "Mounted EV charger in the garage and ran a new circuit to feed it",
+    "cited_title": "Install EV charger in parking garage",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "The circuit serves the charger. Knowing the word charger must not make the circuit look separate."
+  },
+  {
+    "description": "Ran pipe for east door badge readers and moved trash cans out of the way",
+    "cited_title": "Install additional conduit for east entrance access control",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Trash cans must never be read as recessed lighting, and moving them is not separate work."
+  },
+  {
+    "description": "Programmed the VFD in the server room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Programming a drive in the server room is different work in a different place. VFD does not have to be added in this round. If the note still clears, record it as a miss."
+  },
+  {
+    "description": "Worked on the ZR unit in the server room",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "rationale": "Unknown-word guard. The place differs, but the note says too little to establish a work conflict, so it must not raise a mismatch flag."
+  }
+]
