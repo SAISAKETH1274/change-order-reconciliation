@@ -1,0 +1,102 @@
+[
+  {
+    "description": "Swapped lobby lights and ran a new feed from the electrical room panel",
+    "hours": "7.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "feed",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1, and how many of the 7 hours belong to it, before billing.",
+    "rationale": "This is the agreed wording for a new feed."
+  },
+  {
+    "description": "Replaced lobby fixtures, then installed a new panel in the electrical room",
+    "hours": "6.50",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "panel",
+    "expected_card": "The ticket also describes installing a new panel. Check whether that work was covered by CO-1, and how many of the 6.5 hours belong to it, before billing.",
+    "rationale": "A new panel gets the same hours question as a new feed."
+  },
+  {
+    "description": "Swapped lobby lights and ran feed to a new panel",
+    "hours": "7.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "feed",
+    "expected_card": "The ticket also describes running a new feed. Check whether that work was covered by CO-1, and how many of the 7 hours belong to it, before billing.",
+    "rationale": "The card asks only about the feed. The note does not say who installed the panel."
+  },
+  {
+    "description": "Changed out lobby lights and pulled new feeders from the server room panel",
+    "hours": "10.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "feeders",
+    "expected_card": "The ticket also describes running new feeders. Check whether that work was covered by CO-1, and how many of the 10 hours belong to it, before billing.",
+    "rationale": "“It” is the work, so it stays singular when the item is plural."
+  },
+  {
+    "description": "Finished lobby lights and installed two new panels",
+    "hours": "8.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "panels",
+    "expected_card": "The ticket also describes installing new panels. Check whether that work was covered by CO-1, and how many of the 8 hours belong to it, before billing.",
+    "rationale": "Several panels are still one piece of work to ask about."
+  },
+  {
+    "description": "Swapped lobby lights and ran a homerun back to the electrical room panel",
+    "hours": "1.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "homerun",
+    "expected_card": "The ticket also describes running a new homerun. Check whether that work was covered by CO-1, and how much of the 1 hour belongs to it, before billing.",
+    "rationale": "One hour needs singular wording."
+  },
+  {
+    "description": "Swapped lobby lights, installed a new panel, and ran a new feed to the server room",
+    "hours": "7.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "panel",
+    "expected_card": "The ticket also describes an added panel and an added feed that CO-1 does not mention. Check whether that work was approved, and how many of the 7 hours belong to it, before billing.",
+    "rationale": "Two added items keep the current wording, which names both and asks about their hours together."
+  },
+  {
+    "description": "Swapped lobby lights, ran a new feed, and added an outlet at reception",
+    "hours": "8.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "outlet",
+    "expected_card": "The ticket also describes an added feed and an added outlet that CO-1 does not mention. Check whether that work was approved, and how many of the 8 hours belong to it, before billing.",
+    "rationale": "A feed next to another added item also keeps the current wording."
+  },
+  {
+    "description": "Swapped lobby lights, also added outlet at reception",
+    "hours": "7.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "flag",
+    "expected_partial_match": true,
+    "expected_uncovered_work": "outlet",
+    "expected_card": "TT-1 cites CO-1, which is approved for “Replace lobby light fixtures”. The ticket also describes an added outlet that CO-1 does not mention. Check whether the outlet was approved, and how many of the 7 hours belong to it, before billing.",
+    "rationale": "The wording of the TT-204 note must not change. The E-2512 labels also check that ticket itself."
+  },
+  {
+    "description": "Replaced lobby lights and ran a new feed to serve them",
+    "hours": "7.00",
+    "cited_title": "Replace lobby light fixtures",
+    "expected_outcome": "clear",
+    "expected_partial_match": false,
+    "expected_uncovered_work": null,
+    "expected_card": null,
+    "rationale": "The feed serves the replaced lights, so there is nothing to ask."
+  }
+]

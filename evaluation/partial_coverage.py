@@ -24,7 +24,7 @@ for row in rows:
         }],
         "time_tickets": [{
             "job_id": "F", "ticket_id": "TT-1", "work_date": "2026-12-01", "description": row["description"],
-            "hours": "1.00", "change_order_id": "CO-1", "source": source,
+            "hours": row.get("hours", "1.00"), "change_order_id": "CO-1", "source": source,
         }],
     }
     decision, = reconcile(records)
